@@ -1,8 +1,13 @@
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const COLORS = ['#315b48', '#7b9f83', '#c29a59', '#a65c4d', '#65758b', '#9b86a8'];
-const numberOf = (row) => Number(
-  row.value ?? row.total ?? row.count ?? row.amount ?? row.totalIncidents ?? row.avgResolutionHours ?? 0
-);
+const VALUE_KEYS = ['value', 'total', 'count', 'amount', 'totalIncidents', 'avgResolutionHours'];
+const numberOf = (row) => {
+  if (!row || typeof row !== 'object') return null;
+  const raw = VALUE_KEYS.map((key) => row[key]).find((value) => value !== null && value !== undefined && value !== '');
+  if (raw === undefined) return null;
+  const value = Number(raw);
+  return Number.isFinite(value) && value >= 0 ? value : null;
+};
 const labelOf = (row) => String(
   row.label ?? row.name ?? row.categoryName ?? row.priorityName ?? row.period ?? row.period_label ?? row.code ?? 'Sin etiqueta'
 );
@@ -16,6 +21,9 @@ export class ChartRendererStrategy {
   }
 
   render(rows = []) {
+    if (!Array.isArray(rows)) {
+      throw new TypeError('La respuesta del gráfico debe ser una lista.');
+    }
     const heading = document.createElement('h2');
     heading.textContent = this.title;
     const chart = document.createElement('div');
@@ -26,12 +34,16 @@ export class ChartRendererStrategy {
       empty.textContent = 'Sin datos para los filtros seleccionados.';
       chart.append(empty);
     } else {
-      chart.append(this.#svg(rows));
+      const values = rows.map(numberOf);
+      if (values.some((value) => value === null)) {
+        throw new Error('La respuesta del gráfico contiene valores numéricos inválidos o incompletos.');
+      }
+      chart.append(this.#svg(rows, values));
     }
     this.root.replaceChildren(heading, chart);
   }
 
-  #svg(rows) {
+  #svg(rows, values) {
     const svg = document.createElementNS(SVG_NS, 'svg');
     svg.setAttribute('viewBox', '0 0 600 280');
     svg.setAttribute('role', 'img');
@@ -39,9 +51,8 @@ export class ChartRendererStrategy {
     const title = document.createElementNS(SVG_NS, 'title');
     title.textContent = this.title;
     svg.append(title);
-    const values = rows.map(numberOf).map((value) => Number.isFinite(value) ? Math.max(0, value) : 0);
     const max = Math.max(...values, 1);
-    if (this.type === 'donut') this.#donut(svg, rows, values, max);
+    if (this.type === 'donut') this.#donut(svg, rows, values);
     else if (this.type === 'line') this.#line(svg, rows, values, max);
     else this.#bars(svg, rows, values, max);
     return svg;
@@ -93,7 +104,7 @@ export class ChartRendererStrategy {
     });
   }
 
-  #donut(svg, rows, values, max) {
+  #donut(svg, rows, values) {
     const total = values.reduce((sum, value) => sum + value, 0) || 1;
     let offset = 0;
     rows.forEach((row, index) => {
