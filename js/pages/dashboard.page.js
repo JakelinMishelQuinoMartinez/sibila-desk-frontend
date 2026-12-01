@@ -47,8 +47,11 @@ class DashboardPage extends BasePage {
       ]);
       this.#fillSelect('categoryId', listFrom(categories, 'categories'));
       this.#fillSelect('priorityId', listFrom(priorities, 'priorities'));
-    } catch {
-      // Catalog filters may be unavailable while analytics endpoints are still healthy.
+    } catch (cause) {
+      DomSanitizer.setText(
+        this.root.querySelector('[data-catalog-error]'),
+        cause?.message || 'No se pudieron cargar los catálogos; los filtros pueden estar incompletos.'
+      );
     }
     await this.#load();
   }
