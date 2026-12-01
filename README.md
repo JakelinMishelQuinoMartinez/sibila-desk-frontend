@@ -1,16 +1,22 @@
 # Interfaz web de Sibila Desk
 
-Interfaz web multipágina para gestionar incidentes y consultar analítica de
-soporte basada en los datos del backend de Sibila Desk.
+Interfaz web multipágina (MPA) 100% POO en JavaScript nativo (ES Modules) para gestionar incidentes TI, consultar analítica SQL en vivo, administrar la base de conocimiento y operar el Asistente IA RAG conectado a `sibila-desk-backend`.
 
 ## Estado
 
-Versión preliminar `0.1.0-alpha`. La interfaz incluye autenticación, administración de incidentes y un dashboard analítico SVG. Para usar las funciones de la aplicación se requiere que el backend y su base de datos estén disponibles. La asistencia RAG depende además de n8n y Qdrant; el frontend no se conecta directamente a esos servicios.
+Versión en desarrollo sobre `0.1.0-alpha` con alcance completo de UI para **US-07**, **US-08**, **US-09** y **US-14**:
+
+- Autenticación JWT y gestión de sesión (`index.html`, `pages/login.html`).
+- Espacio de inicio con accesos rápidos por rol (`pages/home.html`).
+- Gestión y filtrado de incidentes con enlace directo al Asistente IA (`pages/incidents.html`).
+- Dashboard analítico con 4 gráficos SVG nativos y KPIs en vivo (`pages/dashboard.html`).
+- Base de conocimiento técnico con edición, moderación y auditoría/sincronización Qdrant (`pages/knowledge.html`).
+- Asistente IA RAG por incidente con pasos recomendados, fuentes citadas, historial y calificación 1-5 estrellas en SVG (`pages/assistant.html`).
 
 ## Requisitos
 
-- Node.js 20 o posterior para ejecución local.
-- Docker y Docker Compose para ejecución en contenedor.
+- Node.js 20 o posterior para ejecución y pruebas locales.
+- Docker y Docker Compose con la red externa `sibila-net` creada para sincronización con `sibila-desk-backend`, `sibila-mysql` y `sibila-desk-n8n-rag`.
 - Backend Sibila Desk disponible en `http://localhost:3000/api/v1` por defecto.
 
 ## Ejecución local
@@ -28,41 +34,39 @@ $env:API_BASE_URL = "http://localhost:3000/api/v1"
 npm start
 ```
 
-La aplicación puede mostrar las páginas sin el backend, pero el inicio de sesión, los incidentes y los indicadores analíticos necesitan una API activa.
+## Ejecución con Docker (red compartida `sibila-net`)
 
-## Ejecución con Docker
+Asegúrate de que exista la red externa compartida (creada al levantar `sibila-desk-backend` o con `docker network create sibila-net`):
 
 ```powershell
-docker compose up --build
+docker compose up -d --build
 ```
 
-Abre <http://localhost:8080/>. El valor predeterminado de `API_BASE_URL` apunta al puerto publicado del backend en la máquina local. En otros entornos, configúralo con la URL accesible desde el navegador y permite el origen del frontend en la configuración CORS del backend.
+El contenedor `sibila-frontend` queda conectado a `sibila-net` exponiendo el puerto `8080`.
 
-## Pruebas
+## Pruebas y verificación
 
-Ejecuta las pruebas automatizadas disponibles con:
+Ejecuta las pruebas unitarias con `node --test`:
 
 ```powershell
 npm test
 ```
 
-Las pruebas unitarias no sustituyen la validación de integración con el backend. Para US-09, contrasta los resultados de la API con las consultas de `database/dql/analytics.sql` usando los mismos filtros.
+Valida sintaxis de todos los módulos JavaScript antes de abrir un PR:
+
+```powershell
+Get-ChildItem -Recurse -Filter *.js | ForEach-Object { node --check $_.FullName }
+```
 
 ## Arquitectura y convenciones
 
-- Aplicación HTML multipágina; cada página carga su propio módulo ES.
-- El cliente HTTP del frontend consume únicamente la API del backend.
-- La lógica de interfaz se organiza en clases y módulos JavaScript.
-- Los gráficos se dibujan con SVG nativo, sin Chart.js ni Canvas.
-- Código, rutas y nombres de archivos en inglés; textos visibles en español.
-- No guardar credenciales, claves ni tokens en el repositorio. El frontend no debe contener credenciales de MySQL, n8n, Gemini ni Qdrant.
+- Aplicación HTML multipágina; cada página carga su propio módulo ES desde `js/pages/`.
+- `ApiClient` consume únicamente `sibila-desk-backend` (`/api/v1`); nunca hay conexiones directas a MySQL, n8n, Qdrant ni Gemini desde el navegador.
+- Renderizado seguro contra XSS mediante `DomSanitizer.setText` / `textContent`.
+- Temas Ivory y Obsidian (`css/tokens.css`) con gráficos e iconos SVG nativos, sin Chart.js, sin Canvas y sin Nginx.
+- Código, rutas y archivos en inglés; interfaz de usuario, mensajes de error y documentación en español.
+- No versionar secretos; el archivo `/runtime-config.js` y `js/config/app.config.js` solo exponen valores públicos (`apiBaseUrl`, `appVersion`).
 
 ## Flujo de trabajo
 
-Las ramas de historia nacen de `develop` y siguen el formato `feature/us-XX-short-slug`. Integra cambios mediante Pull Request aprobado; no hagas commits directos a `main` o `develop`. Los mensajes de commit siguen Conventional Commits en inglés, por ejemplo:
-
-```text
-fix(api): bind fetch to global context
-```
-
-Consulta `.github/pull_request_template.md` para preparar y revisar las solicitudes de incorporación.
+Las ramas nacen de `develop` (`feature/us-XX-short-slug`) y se integran mediante Pull Request aprobado siguiendo `.github/pull_request_template.md` y Conventional Commits en inglés.
