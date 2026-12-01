@@ -9,6 +9,7 @@ import { CatalogService } from '../services/catalog.service.js';
 import { IncidentService } from '../services/incident.service.js';
 import { AuthService } from '../services/auth.service.js';
 import { IncidentResponseDto } from '../dtos/incident.dto.js';
+import { authStore } from '../store/auth.store.js';
 
 const TI_ROLES = new Set(['SUPPORT_TECH', 'SUPPORT_LEAD', 'ADMIN']);
 const listFrom = (payload, key) => {
@@ -47,34 +48,21 @@ class IncidentsPage extends BasePage {
 
   mount() {
     if (!AuthGuard.requireSession()) return;
-    new ThemeManager().init();
     new NavbarComponent(this.root.querySelector('[data-navbar]'), {
+      roleCode: authStore.roleCode,
       onLogout: () => {
         new AuthService(apiClient).logout();
         globalThis.location.assign('/index.html');
       }
     }).render();
-    this.canUpdateStatus = TI_ROLES.has(this.#roleFromToken());
+    new ThemeManager().init();
+    this.canUpdateStatus = authStore.hasAnyRole(TI_ROLES);
     this.root.querySelector('#incident-form').addEventListener('submit', (event) => this.#create(event));
     this.root.querySelector('#incident-filters').addEventListener('submit', (event) => this.#filter(event));
     this.root.querySelector('#incident-filters').addEventListener('reset', () => {
       globalThis.setTimeout(() => this.#loadIncidents(), 0);
     });
     this.#initialize();
-  }
-
-  #roleFromToken() {
-    try {
-      const token = globalThis.sessionStorage.getItem('sibila.accessToken');
-      const payload = token?.split('.')[1];
-      if (!payload) {
-        return '';
-      }
-      const decoded = JSON.parse(globalThis.atob(payload.replace(/-/g, '+').replace(/_/g, '/')));
-      return String(decoded.roleCode ?? decoded.role ?? decoded.user?.roleCode ?? '').toUpperCase();
-    } catch {
-      return '';
-    }
   }
 
   async #initialize() {
@@ -85,8 +73,8 @@ class IncidentsPage extends BasePage {
       ]);
       this.catalogData = {
         categories: listFrom(categories, 'categories'),
-        priorities: listFrom(priorities, 'priorities'),
-        statuses: listFrom(statuses, 'statuses')
+        priorities: listFrom(priorities, 'priorityLevels'),
+        statuses: listFrom(statuses, 'incidentStatuses')
       };
       this.#fillSelect(
         this.root.querySelector('#incident-category'),
@@ -221,18 +209,29 @@ class IncidentsPage extends BasePage {
     ].filter(Boolean);
     DomSanitizer.setText(metadata, details.join(' · '));
     card.append(header, description, metadata);
-    if (this.canUpdateStatus && this.catalogData.statuses.length && incident.id) {
-      const label = document.createElement('label');
-      label.className = 'incident-status-control';
-      DomSanitizer.setText(label, 'Actualizar estado');
-      const select = document.createElement('select');
-      select.setAttribute('aria-label', `Actualizar estado del incidente ${incident.id}`);
-      this.#fillSelect(select, this.catalogData.statuses, 'Selecciona un estado');
-      select.value = String(incident.statusId ?? '');
-      select.dataset.previousValue = select.value;
-      select.addEventListener('change', () => this.#changeStatus(incident.id, select));
-      label.append(select);
-      card.append(label);
+
+    if (this.canUpdateStatus && incident.id) {
+      const actions = document.createElement('div');
+      actions.className = 'incident-card__actions';
+      if (this.catalogData.statuses.length) {
+        const label = document.createElement('label');
+        label.className = 'incident-status-control';
+        DomSanitizer.setText(label, 'Actualizar estado');
+        const select = document.createElement('select');
+        select.setAttribute('aria-label', `Actualizar estado del incidente ${incident.id}`);
+        this.#fillSelect(select, this.catalogData.statuses, 'Selecciona un estado');
+        select.value = String(incident.statusId ?? '');
+        select.dataset.previousValue = select.value;
+        select.addEventListener('change', () => this.#changeStatus(incident.id, select));
+        label.append(select);
+        actions.append(label);
+      }
+      const assistLink = document.createElement('a');
+      assistLink.className = 'button button--quiet incident-card__assist-link';
+      assistLink.href = `/pages/assistant.html?incidentId=${encodeURIComponent(incident.id)}`;
+      DomSanitizer.setText(assistLink, 'Consultar Asistente IA');
+      actions.append(assistLink);
+      card.append(actions);
     }
     return card;
   }

@@ -13,4 +13,18 @@
   <symbol id="icon-chart" viewBox="0 0 24 24">
     <path d="M4 19V5m0 14h17M8 15l4-4 3 2 5-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/>
   </symbol>
+  <symbol id="icon-star" viewBox="0 0 24 24">
+    <path d="M12 3.2 14.7 8.7l6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3.2Z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.75"/>
+  </symbol>
+  <symbol id="icon-book" viewBox="0 0 24 24">
+    <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5V5.5Z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.75"/>
+    <path d="M8 7h8M8 11h6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.75"/>
+  </symbol>
+  <symbol id="icon-assistant" viewBox="0 0 24 24">
+    <path d="M12 3 13.8 8.2 19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.75"/>
+    <path d="M18.5 15.5 19.3 18l2.2.8-2.2.8-.8 2.4-.8-2.4-2.2-.8 2.2-.8.8-2.5Z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/>
+  </symbol>
+  <symbol id="icon-sync" viewBox="0 0 24 24">
+    <path d="M20 11a8 8 0 0 0-14.3-4.9M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9M20 20v-4h-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/>
+  </symbol>
 </svg>
