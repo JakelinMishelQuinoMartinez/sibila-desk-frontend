@@ -10,9 +10,10 @@
 
 ## 1. Enfoque de uso de inteligencia artificial
 
-La inteligencia artificial se utilizó como apoyo para revisar la documentación de arquitectura y convenciones del proyecto, revisar los metadatos iniciales del repositorio y redactar esta bitácora. El apoyo no sustituye las decisiones técnicas, la implementación, la revisión por pares ni las ruebas que debe realizar el equipo.
+La inteligencia artificial se utilizó como apoyo para revisar la documentación de arquitectura y convenciones del proyecto, preparar los metadatos iniciales,contrastar la implementación de US-07 con sus criterios de aceptación y redactar esta bitácora. El apoyo no sustituye las decisiones técnicas, la implementación, la revisión por pares ni las pruebas que debe realizar el
+equipo.
 
-Al momento de esta actualización, el repositorio contiene únicamente archivos de configuración y documentación inicial. No se ha implementado ni validado la aplicación frontend.
+La revisión de US-07 fue estática: se compararon los archivos y el código disponibles con los criterios documentados. No equivale a una aprobación de cumplimiento ni sustituye las pruebas de ejecución, integración y aceptación del equipo.
 
 ---
 
@@ -20,7 +21,7 @@ Al momento de esta actualización, el repositorio contiene únicamente archivos 
 
 | Herramienta | Apoyo recibido | Etapa | Trabajo que sigue a cargo del equipo |
 |---|---|---|---|
-| Asistente de IA Copilot | Revisión de los documentos de Sibila Desk; y ajuste al español de README, changelog, metadatos y registro de uso; orientación sobre la plantilla de PR | Inicialización del repositorio y documentación de US-07 | Confirmar decisiones, implementar y probar el frontend, revisar los cambios y aprobar su integración |
+| Copilot | Revisión de los documentos de Sibila Desk; preparación de documentación y metadatos; contraste estático de la implementación con los criterios de US-07; orientación sobre la plantilla de PR | Inicialización y revisión de US-07 | Confirmar decisiones, ejecutar las pruebas, completar la validación del equipo y aprobar la integración |
 
 ---
 
@@ -28,7 +29,8 @@ Al momento de esta actualización, el repositorio contiene únicamente archivos 
 
 | Etapa | Hito SemVer | Asistencia de IA | Verificación registrada |
 |---|---|---|---|
-| Inicialización del repositorio | `v0.1.0-alpha` | Preparación de documentación y archivos de metadatos; contraste con los marcos técnico, GitFlow e identidad visual | Se comprobó que `package.json` se puede leer como JSON y que declara `sibila-desk-frontend`, `0.1.0-alpha` y Node.js `>=20`. La revisión y aceptación por Dev 2 y el equipo siguen pendientes. |
+| Inicialización del repositorio | `v0.1.0-alpha` | Preparación de documentación y archivos de metadatos; contraste con los marcos técnico, GitFlow e identidad visual | Se comprobó que `package.json` se puede leer como JSON y declara `sibila-desk-frontend`, `0.1.0-alpha` y Node.js `>=20`. La revisión y aceptación por Dev 2 y el equipo siguen pendientes. |
+| US-07 — Base del frontend | `v0.1.0-alpha` | Copilot comparó estáticamente los archivos de la rama con los criterios de aceptación de US-07 | Se identificó la base del servidor Node.js con lista de rutas permitidas y cabeceras de seguridad, los archivos Docker, la página de acceso y los módulos base de autenticación. No se ejecutaron la aplicación, Docker ni pruebas contra el backend. Se observó que `docker-compose.yml` no declara la red compartida `sibila-net`; queda pendiente comprobar o ajustar ese requisito y validar el flujo completo. |
 
 ---
 
@@ -36,15 +38,17 @@ Al momento de esta actualización, el repositorio contiene únicamente archivos 
 
 | Archivo o componente | Apoyo recibido | Verificación realizada | Referencia Git |
 |---|---|---|---|
-| `README.md`, `CHANGELOG.md`, `AI_USAGE.md`, `package.json`, `.gitignore`, `.env.example`, `LICENSE` | Preparación de documentación y metadatos para la inicialización `0.1.0-alpha`, sin incluir implementación de la aplicación | Lectura del JSON de `package.json` y revisión del contenido de los archivos. La aprobación humana y la revisión de secretos antes del primer push están pendientes. | Sin commit ni PR todavía |
-| `.github/pull_request_template.md` | Adaptación de los textos de la plantilla al español, conservando nombres de ramas, historias e identificadores técnicos | Lectura de la plantilla; validación por el equipo pendiente | Sin commit ni PR todavía |
+| `README.md`, `CHANGELOG.md`, `AI_USAGE.md`, `package.json`, `.gitignore`, `.env.example`, `LICENSE` | Preparación de documentación y metadatos para la inicialización `0.1.0-alpha` | Lectura del JSON de `package.json` y revisión del contenido de los archivos. La aprobación humana y la revisión de secretos antes del push siguen pendientes. | Rama `feature/us-07-frontend-foundation` |
+| `.github/pull_request_template.md` | Adaptación de los textos de la plantilla al español, conservando nombres de ramas, historias e identificadores técnicos | Lectura de la plantilla; validación por el equipo pendiente | Rama `feature/us-07-frontend-foundation` |
+| `server/static.server.js`, `server/server.js`, `Dockerfile`, `docker-compose.yml`, `index.html`, `pages/`, `css/`, `assets/` y módulos `js/` | Revisión estática con Copilot de la implementación frente al alcance de US-07 | Se comprobó en el código la existencia del servidor, rutas permitidas, cabeceras de seguridad, configuración para `npm start`, archivos Docker y flujo base de acceso. No se ejecutaron pruebas; la red `sibila-net` no está declarada en el Compose actual y requiere seguimiento. | Rama `feature/us-07-frontend-foundation`; esta revisión aún no tiene commit propio |
 
 ---
 
 ## 5. Criterios técnicos de referencia
 
-Las siguientes decisiones proceden de los marcos técnicos del proyecto. Son requisitos para la implementación y no afirmaciones de que ya estén construidos
-o comprobados:
+Las siguientes decisiones proceden de los marcos técnicos del proyecto. La
+revisión de US-07 contrastó el código con estos requisitos; su presencia en
+esta lista no implica que todos estén implementados o comprobados:
 
 | Criterio | Aplicación prevista |
 |---|---|
@@ -61,8 +65,8 @@ o comprobados:
 
 - [ ] Dev 2 y el equipo revisaron y aceptaron los archivos iniciales.
 - [ ] Se confirmó que `.env` está excluido de Git y que no hay credenciales en el diff.
-- [ ] US-07 arranca localmente y en Docker; se verificaron la lista permitida de rutas y las cabeceras de seguridad.
-- [ ] Login, sesión y expiración se probaron contra el backend integrado.
+- [x] Copilot realizó una revisión estática de US-07 contra los criterios documentados; el resultado y el requisito pendiente de `sibila-net` quedaron registrados.
+- [ ] Dev 2 y el equipo confirmaron el cumplimiento funcional de US-07 mediante ejecución local y Docker, pruebas de rutas no permitidas, cabeceras de seguridad e integración de autenticación.
 - [ ] US-08 se probó con los contratos reales de incidentes y catálogos, incluidos filtros y permisos.
 - [ ] US-09 se contrastó con la API y las consultas SQL; se probaron los gráficos SVG, filtros y temas.
 - [ ] Cada historia se integró mediante un PR aprobado y sus pruebas quedaron documentadas.
