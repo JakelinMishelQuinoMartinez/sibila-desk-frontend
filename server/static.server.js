@@ -9,6 +9,7 @@ const routes = new Map([
   ['/index.html', 'index.html'],
   ['/pages/login.html', 'pages/login.html'],
   ['/pages/home.html', 'pages/home.html'],
+  ['/pages/dashboard.html', 'pages/dashboard.html'],
   ['/pages/incidents.html', 'pages/incidents.html'],
   ['/css/tokens.css', 'css/tokens.css'],
   ['/css/base.css', 'css/base.css'],
@@ -53,8 +54,11 @@ const routes = new Map([
     'js/store/auth.store.js',
     'js/dtos/auth.dto.js',
     'js/services/auth.service.js',
-    'js/services/catalog.service.js', 'js/services/incident.service.js',
+    'js/services/catalog.service.js',
+    'js/services/incident.service.js',
+    'js/services/analytics.service.js',
     'js/dtos/incident.dto.js',
+    'js/dtos/analytics.dto.js',
     'js/components/navbar.component.js',
     'js/components/filter-bar.component.js',
     'js/components/kpi-card.component.js',
@@ -62,7 +66,13 @@ const routes = new Map([
     'js/components/toast.component.js',
     'js/pages/login.page.js',
     'js/pages/home.page.js',
-    'js/pages/incidents.page.js'
+    'js/pages/incidents.page.js',
+    'js/pages/dashboard.page.js',
+    'js/strategies/chartRenderer.strategy.js',
+    'js/strategies/chartRenderer.js',
+    'js/strategies/barChart.js',
+    'js/strategies/lineChart.js',
+    'js/strategies/donutChart.js'
   ].map((path) => [`/${path}`, path])
 ]);
 
