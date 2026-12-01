@@ -8,7 +8,7 @@ export class ApiClient {
     store = authStore
   } = {}) {
     this.baseUrl = baseUrl.replace(/\/$/, '');
-    this.fetchImpl = fetchImpl;
+    this.fetchImpl = fetchImpl.bind(globalThis);
     this.store = store;
   }
 
