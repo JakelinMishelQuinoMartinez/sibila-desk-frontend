@@ -1,41 +1,68 @@
 # Interfaz web de Sibila Desk
 
-Interfaz web de Sibila Desk, una plataforma de gestión de incidentes TI con analítica basada en datos y asistencia técnica fundamentada en conocimiento verificado.
+Interfaz web multipágina para gestionar incidentes y consultar analítica de
+soporte basada en los datos del backend de Sibila Desk.
 
 ## Estado
 
-`0.1.0-alpha` — inicialización del repositorio. La aplicación, el servidor estático, Docker y las pruebas se incorporarán en las historias US-07, US-08 y US-09. Este commit inicial solo contiene metadatos y documentación del repositorio.
+Versión preliminar `0.1.0-alpha`. La interfaz incluye autenticación, administración de incidentes y un dashboard analítico SVG. Para usar las funciones de la aplicación se requiere que el backend y su base de datos estén disponibles. La asistencia RAG depende además de n8n y Qdrant; el frontend no se conecta directamente a esos servicios.
 
-## Alcance de la interfaz web
+## Requisitos
 
-La interfaz se implementará como una aplicación web multipágina con HTML semántico, CSS con prioridad para dispositivos móviles (Mobile-First) y módulos de JavaScript ES orientados a objetos. Consumirá la API del servidor mediante un cliente HTTP; no se conectará directamente a MySQL, n8n, Qdrant ni Gemini.
+- Node.js 20 o posterior para ejecución local.
+- Docker y Docker Compose para ejecución en contenedor.
+- Backend Sibila Desk disponible en `http://localhost:3000/api/v1` por defecto.
 
-Historias a cargo:
+## Ejecución local
 
-- **US-07:** estructura base, autenticación, servidor estático Node.js y configuración propia de Docker Compose.
-- **US-08:** interfaz para crear, consultar y filtrar incidentes.
-- **US-09:** panel analítico con gráficos SVG nativos.
+Desde la raíz de este repositorio:
 
-## Convenciones
+```powershell
+npm start
+```
 
-- Código y nombres de archivos en inglés; textos visibles y documentación en español.
-- JavaScript organizado en clases y módulos ES.
-- HTML y CSS con nombres `kebab-case`; archivos JavaScript con el formato `nombre.tipo.js`.
-- Sin emojis, secretos en Git, Chart.js ni Canvas.
-- Integrar cambios mediante una solicitud de incorporación (Pull Request) aprobada; no hacer confirmaciones (commits) directas a `main` o `develop`.
+Abre <http://localhost:8080/>. Para cambiar el origen de la API en PowerShell, define la variable antes de iniciar el servidor:
 
-## Configuración
+```powershell
+$env:API_BASE_URL = "http://localhost:3000/api/v1"
+npm start
+```
 
-Duplica `.env.example` como `.env` cuando el servidor de US-07 esté implementado. Completa únicamente los valores de configuración local; no incluyas credenciales ni claves reales en archivos versionados.
+La aplicación puede mostrar las páginas sin el backend, pero el inicio de sesión, los incidentes y los indicadores analíticos necesitan una API activa.
 
-El proyecto aún no define comandos de ejecución. Las instrucciones de instalación, desarrollo y Docker se añadirán al implementar US-07.
+## Ejecución con Docker
 
-## Flujo de trabajo con Git
+```powershell
+docker compose up --build
+```
 
-Las ramas de historia nacen de `develop` y siguen el formato `feature/us-XX-short-slug`. Los mensajes de commit siguen el formato Conventional Commits en inglés, por ejemplo:
+Abre <http://localhost:8080/>. El valor predeterminado de `API_BASE_URL` apunta al puerto publicado del backend en la máquina local. En otros entornos, configúralo con la URL accesible desde el navegador y permite el origen del frontend en la configuración CORS del backend.
+
+## Pruebas
+
+Ejecuta las pruebas automatizadas disponibles con:
+
+```powershell
+npm test
+```
+
+Las pruebas unitarias no sustituyen la validación de integración con el backend. Para US-09, contrasta los resultados de la API con las consultas de `database/dql/analytics.sql` usando los mismos filtros.
+
+## Arquitectura y convenciones
+
+- Aplicación HTML multipágina; cada página carga su propio módulo ES.
+- El cliente HTTP del frontend consume únicamente la API del backend.
+- La lógica de interfaz se organiza en clases y módulos JavaScript.
+- Los gráficos se dibujan con SVG nativo, sin Chart.js ni Canvas.
+- Código, rutas y nombres de archivos en inglés; textos visibles en español.
+- No guardar credenciales, claves ni tokens en el repositorio. El frontend no debe contener credenciales de MySQL, n8n, Gemini ni Qdrant.
+
+## Flujo de trabajo
+
+Las ramas de historia nacen de `develop` y siguen el formato `feature/us-XX-short-slug`. Integra cambios mediante Pull Request aprobado; no hagas commits directos a `main` o `develop`. Los mensajes de commit siguen Conventional Commits en inglés, por ejemplo:
 
 ```text
-feat(frontend): add shared application foundation
+fix(api): bind fetch to global context
 ```
 
 Consulta `.github/pull_request_template.md` para preparar y revisar las solicitudes de incorporación.
