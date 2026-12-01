@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es" data-theme="ivory">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Indicadores y tendencias de soporte de Sibila Desk.">
+    <title>Sibila Desk | Dashboard</title>
+    <link rel="stylesheet" href="/css/tokens.css">
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <link rel="stylesheet" href="/css/pages.css">
+    <script type="module" src="/js/pages/dashboard.page.js"></script>
+  </head>
+  <body>
+    <div data-navbar></div>
+    <main class="dashboard-content">
+      <header class="dashboard-heading">
+        <div>
+          <p class="eyebrow">Analítica de soporte</p>
+          <h1>Dashboard</h1>
+          <p class="muted">Indicadores basados en los registros de incidentes.</p>
+        </div>
+        <p class="muted" data-updated aria-live="polite">Cargando datos…</p>
+      </header>
+      <form id="dashboard-filters" class="filter-bar dashboard-filters">
+        <label class="filter-field">Desde <input type="date" name="startDate"></label>
+        <label class="filter-field">Hasta <input type="date" name="endDate"></label>
+        <label class="filter-field">Categoría <select name="categoryId"><option value="">Todas</option></select></label>
+        <label class="filter-field">Prioridad <select name="priorityId"><option value="">Todas</option></select></label>
+        <button class="button button--primary" type="submit">Aplicar filtros</button>
+        <button class="button button--quiet" type="reset">Limpiar</button>
+      </form>
+      <p class="form-error" data-dashboard-error role="alert"></p>
+      <section class="dashboard-kpis" data-kpis aria-label="Indicadores clave">
+        <article class="kpi-card"><h2>Incidentes</h2><p>—</p></article>
+        <article class="kpi-card"><h2>Abiertos</h2><p>—</p></article>
+        <article class="kpi-card"><h2>Resueltos</h2><p>—</p></article>
+        <article class="kpi-card"><h2>Tiempo medio de resolución</h2><p>—</p></article>
+      </section>
+      <section class="dashboard-charts" aria-label="Gráficos analíticos">
+        <article class="chart-panel chart-panel--wide" data-chart="trend" aria-live="polite"><h2>Tendencia de incidentes</h2><p class="muted">Cargando…</p></article>
+        <article class="chart-panel" data-chart="category" aria-live="polite"><h2>Incidentes por categoría</h2><p class="muted">Cargando…</p></article>
+        <article class="chart-panel" data-chart="priority" aria-live="polite"><h2>Distribución por prioridad</h2><p class="muted">Cargando…</p></article>
+        <article class="chart-panel" data-chart="status" aria-live="polite"><h2>Incidentes por estado</h2><p class="muted">Cargando…</p></article>
+      </section>
+    </main>
+  </body>
+</html>
