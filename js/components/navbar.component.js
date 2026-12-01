@@ -18,6 +18,7 @@ export class NavbarComponent extends BaseComponent {
         </a>
         <nav aria-label="Navegación principal">
           <a href="/pages/home.html">Inicio</a>
+          <a href="/pages/dashboard.html">Dashboard</a>
           <a href="/pages/incidents.html">Incidentes</a>
           <button class="theme-toggle" type="button" data-theme-toggle>Cambiar tema</button>
           <button class="button button--quiet" type="button" data-logout>
