@@ -1,0 +1,15 @@
+* { box-sizing: border-box; }
+html { min-width: 320px; background: var(--color-bg); }
+body { min-height: 100vh; margin: 0; background: var(--color-bg); color: var(--color-text); }
+button, input { font: inherit; }
+button:focus-visible, input:focus-visible { outline: 3px solid color-mix(in srgb, var(--color-primary) 40%, transparent); outline-offset: 2px; }
+.muted { color: var(--color-muted); }
+.eyebrow { margin: 0 0 .6rem; color: var(--color-primary); font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.brand-lockup { display: block; object-fit: contain; }
+.brand-lockup--vertical { width: 9.5rem; height: 7rem; margin: 0 auto 1.75rem; }
+.form-stack { display: grid; gap: .65rem; margin-top: 1.75rem; }
+.form-stack label { margin-top: .35rem; font-size: .9rem; font-weight: 650; }
+.form-stack input { width: 100%; min-height: 2.9rem; padding: .7rem .85rem; border: 1px solid var(--color-border); border-radius: .65rem; background: var(--color-bg); color: var(--color-text); }
+.form-stack input[aria-invalid="true"] { border-color: var(--color-danger); }
+.form-error { min-height: 1.25rem; margin: .15rem 0 0; color: var(--color-danger); font-size: .875rem; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
