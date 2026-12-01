@@ -27,6 +27,9 @@
         <label class="filter-field">Hasta <input type="date" name="endDate"></label>
         <label class="filter-field">Categoría <select name="categoryId"><option value="">Todas</option></select></label>
         <label class="filter-field">Prioridad <select name="priorityId"><option value="">Todas</option></select></label>
+        <label class="filter-field">Granularidad
+          <select name="granularity"><option value="weekly">Semanal</option><option value="daily">Diaria</option></select>
+        </label>
         <button class="button button--primary" type="submit">Aplicar filtros</button>
         <button class="button button--quiet" type="reset">Limpiar</button>
       </form>
@@ -41,7 +44,7 @@
         <article class="chart-panel chart-panel--wide" data-chart="trend" aria-live="polite"><h2>Tendencia de incidentes</h2><p class="muted">Cargando…</p></article>
         <article class="chart-panel" data-chart="category" aria-live="polite"><h2>Incidentes por categoría</h2><p class="muted">Cargando…</p></article>
         <article class="chart-panel" data-chart="priority" aria-live="polite"><h2>Distribución por prioridad</h2><p class="muted">Cargando…</p></article>
-        <article class="chart-panel" data-chart="status" aria-live="polite"><h2>Incidentes por estado</h2><p class="muted">Cargando…</p></article>
+        <article class="chart-panel" data-chart="resolution" aria-live="polite"><h2>Tiempo de resolución por categoría</h2><p class="muted">Cargando…</p></article>
       </section>
     </main>
   </body>

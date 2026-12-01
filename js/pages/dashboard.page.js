@@ -92,7 +92,7 @@ class DashboardPage extends BasePage {
       new LineChart(this.root.querySelector('[data-chart="trend"]'), { title: 'Tendencia de incidentes' }).render(series.trend);
       new BarChart(this.root.querySelector('[data-chart="category"]'), { title: 'Incidentes por categoría' }).render(series.categories);
       new DonutChart(this.root.querySelector('[data-chart="priority"]'), { title: 'Distribución por prioridad' }).render(series.priorities);
-      new DonutChart(this.root.querySelector('[data-chart="status"]'), { title: 'Incidentes por estado' }).render(series.statuses);
+      new BarChart(this.root.querySelector('[data-chart="resolution"]'), { title: 'Tiempo de resolución por categoría' }).render(series.resolutionByCategory);
       DomSanitizer.setText(this.root.querySelector('[data-updated]'),
         `Actualizado ${new Intl.DateTimeFormat('es', { hour: '2-digit', minute: '2-digit' }).format(new Date())}`);
     } catch (cause) {
@@ -112,9 +112,11 @@ class DashboardPage extends BasePage {
       DomSanitizer.setText(title, metric.label);
       const value = document.createElement('p');
       const raw = metric.value;
-      const display = raw === undefined ? '—'
-        : /tiempo/i.test(metric.label) ? `${new Intl.NumberFormat('es', { maximumFractionDigits: 1 }).format(Number(raw))} min`
-          : new Intl.NumberFormat('es').format(Number(raw));
+      const numeric = typeof raw === 'number' || (typeof raw === 'string' && raw.trim() !== '' && Number.isFinite(Number(raw)));
+      const formatted = numeric
+        ? new Intl.NumberFormat('es', { maximumFractionDigits: 2 }).format(Number(raw))
+        : String(raw ?? '—');
+      const display = `${formatted}${metric.suffix ?? ''}`;
       DomSanitizer.setText(value, display);
       card.append(title, value);
       fragment.append(card);

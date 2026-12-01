@@ -1,7 +1,11 @@
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const COLORS = ['#315b48', '#7b9f83', '#c29a59', '#a65c4d', '#65758b', '#9b86a8'];
-const numberOf = (row) => Number(row.value ?? row.total ?? row.count ?? row.amount ?? row.incidents ?? 0);
-const labelOf = (row) => String(row.label ?? row.name ?? row.date ?? row.period ?? row.code ?? 'Sin etiqueta');
+const numberOf = (row) => Number(
+  row.value ?? row.total ?? row.count ?? row.amount ?? row.totalIncidents ?? row.avgResolutionHours ?? 0
+);
+const labelOf = (row) => String(
+  row.label ?? row.name ?? row.categoryName ?? row.priorityName ?? row.period ?? row.period_label ?? row.code ?? 'Sin etiqueta'
+);
 
 export class ChartRendererStrategy {
   constructor(root, { title, type = 'bar', formatter = (value) => new Intl.NumberFormat('es').format(value) } = {}) {

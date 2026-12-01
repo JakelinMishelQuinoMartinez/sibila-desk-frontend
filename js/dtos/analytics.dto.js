@@ -1,41 +1,31 @@
-const valueOf = (row, ...keys) => {
-  for (const key of keys) if (row?.[key] !== undefined && row?.[key] !== null) return row[key];
-  return undefined;
-};
-
 export class AnalyticsDto {
-  constructor(summary = {}, trend = {}) {
-    this.summary = summary?.data ?? summary?.summary ?? summary ?? {};
-    this.trend = trend?.data ?? trend?.trend ?? trend ?? {};
+  constructor(summaryResponse = {}, trendResponse = {}) {
+    this.summary = summaryResponse?.data ?? summaryResponse?.summary ?? summaryResponse ?? {};
+    this.trend = trendResponse?.data ?? trendResponse?.trend ?? trendResponse ?? {};
+    this.kpis = this.summary?.kpis ?? this.summary;
   }
 
   get metrics() {
-    const source = this.summary;
+    const period = this.kpis.periodTotal ?? {};
+    const resolution = this.kpis.resolutionRate ?? {};
+    const average = this.kpis.avgResolutionTime ?? {};
+    const topCategory = this.kpis.topCategory;
     return [
-      ['Incidentes', ['totalIncidents', 'total_incidents', 'total', 'incidentCount']],
-      ['Abiertos', ['openIncidents', 'open_incidents', 'open', 'pendingIncidents']],
-      ['Resueltos', ['resolvedIncidents', 'resolved_incidents', 'resolved', 'closedIncidents']],
-      ['Tiempo medio de resolución', ['averageResolutionTime', 'average_resolution_time', 'avgResolutionTime', 'avg_resolution_time']]
-    ].map(([label, keys]) => ({ label, value: valueOf(source, ...keys) }));
+      { label: 'Incidentes', value: period.totalIncidents },
+      { label: 'Abiertos', value: period.openIncidents },
+      { label: 'Resueltos', value: period.resolvedIncidents },
+      { label: 'Tasa de resolución', value: resolution.resolutionRate, suffix: '%' },
+      { label: 'Tiempo medio de resolución', value: average.overallAvgHours, suffix: ' h' },
+      { label: 'Categoría más recurrente', value: topCategory?.categoryName ?? '—' }
+    ];
   }
 
   get series() {
-    const summary = this.summary;
-    const trend = this.trend;
     return {
-      trend: this.#rows(trend, ['trend', 'items', 'results', 'byDate', 'by_date']),
-      categories: this.#rows(summary, ['byCategory', 'by_category', 'categories', 'categoryStats']),
-      priorities: this.#rows(summary, ['byPriority', 'by_priority', 'priorities', 'priorityStats']),
-      statuses: this.#rows(summary, ['byStatus', 'by_status', 'statuses', 'statusStats'])
+      trend: this.trend.series ?? this.kpis.temporalTrend?.series ?? [],
+      categories: this.kpis.categoryStats ?? [],
+      priorities: this.kpis.priorityStats ?? [],
+      resolutionByCategory: this.kpis.avgResolutionTime?.byCategory ?? []
     };
-  }
-
-  #rows(source, keys) {
-    if (Array.isArray(source)) return source;
-    for (const key of keys) {
-      if (Array.isArray(source?.[key])) return source[key];
-      if (Array.isArray(source?.data?.[key])) return source.data[key];
-    }
-    return [];
   }
 }
