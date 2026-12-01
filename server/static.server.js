@@ -8,6 +8,7 @@ const routes = new Map([
   ['/', 'index.html'], ['/index.html', 'index.html'],
   ['/pages/login.html', 'pages/login.html'],
   ['/pages/home.html', 'pages/home.html'],
+  ['/pages/incidents.html', 'pages/incidents.html'],
   ['/css/tokens.css', 'css/tokens.css'], ['/css/base.css', 'css/base.css'],
   ['/css/components.css', 'css/components.css'], ['/css/pages.css', 'css/pages.css'],
   ['/assets/icons.svg', 'assets/icons.svg'],
@@ -23,10 +24,11 @@ const routes = new Map([
     'js/core/base.page.js', 'js/core/base.service.js', 'js/core/event.bus.js',
     'js/core/dom.sanitizer.js', 'js/core/theme.manager.js', 'js/clients/api.client.js',
     'js/store/auth.store.js', 'js/dtos/auth.dto.js', 'js/services/auth.service.js',
-    'js/services/catalog.service.js', 'js/components/navbar.component.js',
+    'js/services/catalog.service.js', 'js/services/incident.service.js',
+    'js/dtos/incident.dto.js', 'js/components/navbar.component.js',
     'js/components/filter-bar.component.js', 'js/components/kpi-card.component.js',
     'js/components/modal.component.js', 'js/components/toast.component.js',
-    'js/pages/login.page.js', 'js/pages/home.page.js'
+    'js/pages/login.page.js', 'js/pages/home.page.js', 'js/pages/incidents.page.js'
   ].map((path) => [`/${path}`, path])
 ]);
 
