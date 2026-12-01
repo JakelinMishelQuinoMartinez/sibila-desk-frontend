@@ -1,40 +1,114 @@
 <!doctype html>
 <html lang="es" data-theme="ivory">
   <head>
-    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Consulta, crea y filtra incidentes de soporte.">
     <title>Sibila Desk | Incidentes</title>
-    <link rel="stylesheet" href="/css/tokens.css"><link rel="stylesheet" href="/css/base.css"><link rel="stylesheet" href="/css/components.css"><link rel="stylesheet" href="/css/pages.css">
+    <link rel="stylesheet" href="/css/tokens.css">
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <link rel="stylesheet" href="/css/pages.css">
     <script type="module" src="/js/pages/incidents.page.js"></script>
   </head>
   <body>
     <div data-navbar></div>
     <main class="incidents-content">
-      <header class="incidents-heading"><div><p class="eyebrow">Soporte</p><h1>Incidentes</h1><p class="muted">Registra solicitudes y consulta los casos según sus datos y estado.</p></div></header>
+      <header class="incidents-heading">
+        <div>
+          <p class="eyebrow">Soporte</p>
+          <h1>Incidentes</h1>
+          <p class="muted">
+            Registra solicitudes y consulta los casos según sus datos y estado.
+          </p>
+        </div>
+      </header>
+
       <section class="incident-panel" aria-labelledby="create-heading">
         <h2 id="create-heading">Crear incidente</h2>
         <form id="incident-form" class="incident-form">
-          <label class="incident-field incident-field--wide" for="incident-title">Título<input id="incident-title" name="title" required maxlength="160" autocomplete="off"></label>
-          <label class="incident-field incident-field--wide" for="incident-description">Descripción<textarea id="incident-description" name="description" required rows="4" maxlength="5000"></textarea></label>
-          <label class="incident-field" for="incident-category">Categoría<select id="incident-category" name="categoryId" required><option value="">Cargando categorías…</option></select></label>
-          <label class="incident-field" for="incident-priority">Prioridad<select id="incident-priority" name="priorityId" required><option value="">Cargando prioridades…</option></select></label>
-          <div class="incident-field incident-field--action"><button class="button button--primary" type="submit">Registrar incidente</button></div>
+          <label class="incident-field incident-field--wide" for="incident-title">
+            Título
+            <input
+              id="incident-title"
+              name="title"
+              required
+              maxlength="160"
+              autocomplete="off"
+            >
+          </label>
+          <label class="incident-field incident-field--wide" for="incident-description">
+            Descripción
+            <textarea
+              id="incident-description"
+              name="description"
+              required
+              rows="4"
+              maxlength="5000"
+            ></textarea>
+          </label>
+          <label class="incident-field" for="incident-category">
+            Categoría
+            <select id="incident-category" name="categoryId" required>
+              <option value="">Cargando categorías…</option>
+            </select>
+          </label>
+          <label class="incident-field" for="incident-priority">
+            Prioridad
+            <select id="incident-priority" name="priorityId" required>
+              <option value="">Cargando prioridades…</option>
+            </select>
+          </label>
+          <div class="incident-field incident-field--action">
+            <button class="button button--primary" type="submit">
+              Registrar incidente
+            </button>
+          </div>
         </form>
         <p class="form-error" data-create-error role="alert"></p>
       </section>
+
       <section class="incident-panel" aria-labelledby="filter-heading">
-        <div class="section-heading"><div><h2 id="filter-heading">Incidentes registrados</h2><p class="muted" data-result-count aria-live="polite"></p></div></div>
+        <div class="section-heading">
+          <div>
+            <h2 id="filter-heading">Incidentes registrados</h2>
+            <p class="muted" data-result-count aria-live="polite"></p>
+          </div>
+        </div>
         <form id="incident-filters" class="filter-bar incident-filters">
-          <label class="filter-field">Categoría<select name="categoryId"><option value="">Todas</option></select></label>
-          <label class="filter-field">Prioridad<select name="priorityId"><option value="">Todas</option></select></label>
-          <label class="filter-field">Estado<select name="statusId"><option value="">Todos</option></select></label>
-          <label class="filter-field">Desde<input type="date" name="startDate"></label>
-          <label class="filter-field">Hasta<input type="date" name="endDate"></label>
+          <label class="filter-field">
+            Categoría
+            <select name="categoryId">
+              <option value="">Todas</option>
+            </select>
+          </label>
+          <label class="filter-field">
+            Prioridad
+            <select name="priorityId">
+              <option value="">Todas</option>
+            </select>
+          </label>
+          <label class="filter-field">
+            Estado
+            <select name="statusId">
+              <option value="">Todos</option>
+            </select>
+          </label>
+          <label class="filter-field">
+            Desde
+            <input type="date" name="startDate">
+          </label>
+          <label class="filter-field">
+            Hasta
+            <input type="date" name="endDate">
+          </label>
           <button class="button button--primary" type="submit">Aplicar filtros</button>
           <button class="button button--quiet" type="reset">Limpiar</button>
         </form>
         <p class="form-error" data-list-error role="alert"></p>
-        <div class="incident-list" data-incident-list aria-live="polite"><p class="muted">Cargando incidentes…</p></div>
+        <div class="incident-list" data-incident-list aria-live="polite">
+          <p class="muted">Cargando incidentes…</p>
+        </div>
       </section>
     </main>
   </body>
