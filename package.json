@@ -1,0 +1,10 @@
+{
+  "name": "sibila-desk-frontend",
+  "version": "0.1.0-alpha",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  }
+}
