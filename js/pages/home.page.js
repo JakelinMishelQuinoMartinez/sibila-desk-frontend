@@ -7,6 +7,9 @@ import { AuthService } from '../services/auth.service.js';
 if (AuthGuard.requireSession()) {
   new ThemeManager().init();
   new NavbarComponent(document.querySelector('[data-navbar]'), {
-    onLogout: () => { new AuthService(apiClient).logout(); globalThis.location.assign('/index.html'); }
+    onLogout: () => {
+      new AuthService(apiClient).logout();
+      globalThis.location.assign('/index.html');
+    }
   }).render();
 }

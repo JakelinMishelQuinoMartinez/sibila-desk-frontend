@@ -1,5 +1,7 @@
 export class ToastComponent {
-  constructor(root = document.body) { this.root = root; }
+  constructor(root = document.body) {
+    this.root = root;
+  }
 
   show(message, { duration = 4000, role = 'status' } = {}) {
     let region = this.root.querySelector('.toast-region');
@@ -14,7 +16,9 @@ export class ToastComponent {
     toast.setAttribute('role', role);
     toast.textContent = String(message ?? '');
     region.append(toast);
-    globalThis.setTimeout(() => toast.remove(), duration);
+    globalThis.setTimeout(() => {
+      toast.remove();
+    }, duration);
     return toast;
   }
 }

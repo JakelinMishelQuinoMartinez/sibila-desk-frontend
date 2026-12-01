@@ -13,9 +13,13 @@ class LoginPage extends BasePage {
 
   mount() {
     this.themeManager.init();
-    if (AuthGuard.redirectIfAuthenticated({ redirectTo: '/pages/home.html' })) return;
+    if (AuthGuard.redirectIfAuthenticated({ redirectTo: '/pages/home.html' })) {
+      return;
+    }
     const form = this.root.querySelector('#login-form');
-    if (!form) return;
+    if (!form) {
+      return;
+    }
     form.addEventListener('submit', (event) => this.handleSubmit(event, form));
   }
 
@@ -35,8 +39,12 @@ class LoginPage extends BasePage {
       globalThis.location.assign('/pages/home.html');
     } catch (cause) {
       error.textContent = cause.message || 'No se pudo iniciar sesión. Inténtalo nuevamente.';
-      if (cause.message?.includes('correo')) email.setAttribute('aria-invalid', 'true');
-      if (cause.message?.includes('contraseña')) password.setAttribute('aria-invalid', 'true');
+      if (cause.message?.includes('correo')) {
+        email.setAttribute('aria-invalid', 'true');
+      }
+      if (cause.message?.includes('contraseña')) {
+        password.setAttribute('aria-invalid', 'true');
+      }
     } finally {
       submit.disabled = false;
       submit.textContent = 'Entrar';

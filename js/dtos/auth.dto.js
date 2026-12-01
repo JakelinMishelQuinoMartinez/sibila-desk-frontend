@@ -6,7 +6,9 @@ export class LoginRequestDto {
 
   validate() {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.email)) throw new Error('Escribe un correo electrónico válido.');
-    if (!this.password) throw new Error('Escribe tu contraseña.');
+    if (!this.password) {
+      throw new Error('Escribe tu contraseña.');
+    }
     return this;
   }
 }
@@ -18,7 +20,9 @@ export class AuthResponseDto {
   }
 
   validate() {
-    if (typeof this.token !== 'string' || !this.token) throw new Error('La API no devolvió un token de acceso válido.');
+    if (typeof this.token !== 'string' || !this.token) {
+      throw new Error('La API no devolvió un token de acceso válido.');
+    }
     return this;
   }
 }

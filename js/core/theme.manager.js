@@ -20,5 +20,7 @@ export class ThemeManager {
     this.storage.setItem(appConfig.themeKey, value);
   }
 
-  toggle() { this.setTheme(this.root.dataset.theme === 'ivory' ? 'obsidian' : 'ivory'); }
+  toggle() {
+    this.setTheme(this.root.dataset.theme === 'ivory' ? 'obsidian' : 'ivory');
+  }
 }

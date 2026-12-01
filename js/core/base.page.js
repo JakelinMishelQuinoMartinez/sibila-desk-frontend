@@ -4,5 +4,7 @@ export class BasePage {
     this.services = services;
   }
 
-  mount() { throw new Error('mount() debe implementarse en la página'); }
+  mount() {
+    throw new Error('mount() debe implementarse en la página');
+  }
 }

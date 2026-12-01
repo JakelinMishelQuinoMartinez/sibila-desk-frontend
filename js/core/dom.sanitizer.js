@@ -1,6 +1,8 @@
 export class DomSanitizer {
   static setText(element, value) {
-    if (!element) return;
+    if (!element) {
+      return;
+    }
     element.textContent = String(value ?? '');
   }
 
