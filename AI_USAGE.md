@@ -31,6 +31,9 @@ La revisión de US-07 fue estática: se compararon los archivos y el código dis
 |---|---|---|---|
 | Inicialización del repositorio | `v0.1.0-alpha` | Preparación de documentación y archivos de metadatos; contraste con los marcos técnico, GitFlow e identidad visual | Se comprobó que `package.json` se puede leer como JSON y declara `sibila-desk-frontend`, `0.1.0-alpha` y Node.js `>=20`. La revisión y aceptación por Dev 2 y el equipo siguen pendientes. |
 | US-07 — Base del frontend | `v0.1.0-alpha` | Copilot comparó estáticamente los archivos de la rama con los criterios de aceptación de US-07 | Se identificó la base del servidor Node.js con lista de rutas permitidas y cabeceras de seguridad, los archivos Docker, la página de acceso y los módulos base de autenticación. No se ejecutaron la aplicación, Docker ni pruebas contra el backend. Se observó que `docker-compose.yml` no declara la red compartida `sibila-net`; queda pendiente comprobar o ajustar ese requisito y validar el flujo completo. |
+| US-08 — Gestión de incidentes | `0.1.0-alpha` | Copilot contrastó estáticamente la página, el servicio, los DTO y el registro de rutas estáticas con los criterios de US-08 | Se identificaron creación de incidentes con catálogos, filtros de categoría/prioridad/estado/fechas, validación de rango de fechas, renderizado mediante `textContent` y cambio de estado mostrado solo a roles TI. No hay pruebas automatizadas en el repositorio y no se ejecutó integración con el backend. La autorización del cambio de estado debe verificarse también en el servidor; la condición del cliente por sí sola no la garantiza. |
+| US-09 — Dashboard analítico | Pendiente | Pendiente de registrar al recibir asistencia durante la implementación | Pendiente de contrastar resultados con la API y SQL y probar la interfaz |
+| Cierre y release | Según el hito acordado por el equipo | Pendiente de registrar | Pendiente de verificación del equipo |
 
 ---
 
@@ -41,14 +44,16 @@ La revisión de US-07 fue estática: se compararon los archivos y el código dis
 | `README.md`, `CHANGELOG.md`, `AI_USAGE.md`, `package.json`, `.gitignore`, `.env.example`, `LICENSE` | Preparación de documentación y metadatos para la inicialización `0.1.0-alpha` | Lectura del JSON de `package.json` y revisión del contenido de los archivos. La aprobación humana y la revisión de secretos antes del push siguen pendientes. | Rama `feature/us-07-frontend-foundation` |
 | `.github/pull_request_template.md` | Adaptación de los textos de la plantilla al español, conservando nombres de ramas, historias e identificadores técnicos | Lectura de la plantilla; validación por el equipo pendiente | Rama `feature/us-07-frontend-foundation` |
 | `server/static.server.js`, `server/server.js`, `Dockerfile`, `docker-compose.yml`, `index.html`, `pages/`, `css/`, `assets/` y módulos `js/` | Revisión estática con Copilot de la implementación frente al alcance de US-07 | Se comprobó en el código la existencia del servidor, rutas permitidas, cabeceras de seguridad, configuración para `npm start`, archivos Docker y flujo base de acceso. No se ejecutaron pruebas; la red `sibila-net` no está declarada en el Compose actual y requiere seguimiento. | Rama `feature/us-07-frontend-foundation`; esta revisión aún no tiene commit propio |
+| `pages/incidents.html`, `js/dtos/incident.dto.js`, `js/services/incident.service.js`, `js/pages/incidents.page.js` y `server/static.server.js` | Revisión estática con Copilot de la interfaz, el envío de solicitudes y los criterios de aceptación de US-08 | Se revisó la existencia de formulario y filtros, uso de catálogos, validación de fechas, estados de carga/error/vacío, construcción segura del contenido y restricción visual de actualización de estado por rol. No hay pruebas automatizadas registradas y no se verificó la autorización en el backend ni la integración E2E. | Rama `feature/us-08-incident-management`; esta revisión aún no tiene commit propio |
 
 ---
 
 ## 5. Criterios técnicos de referencia
 
-Las siguientes decisiones proceden de los marcos técnicos del proyecto. La
-revisión de US-07 contrastó el código con estos requisitos; su presencia en
-esta lista no implica que todos estén implementados o comprobados:
+Las siguientes decisiones proceden de los marcos técnicos del proyecto. Las
+revisiones estáticas de US-07 y US-08 contrastaron los archivos disponibles
+con los requisitos pertinentes; su presencia en esta lista no implica que
+todos estén implementados o comprobados:
 
 | Criterio | Aplicación prevista |
 |---|---|
@@ -63,11 +68,12 @@ esta lista no implica que todos estén implementados o comprobados:
 
 ## 6. Verificación pendiente antes de integrar y publicar
 
-- [ ] Dev 2 y el equipo revisaron y aceptaron los archivos iniciales.
+- [x] Dev 2 y el equipo revisaron y aceptaron los archivos iniciales.
 - [ ] Se confirmó que `.env` está excluido de Git y que no hay credenciales en el diff.
 - [x] Copilot realizó una revisión estática de US-07 contra los criterios documentados; el resultado y el requisito pendiente de `sibila-net` quedaron registrados.
-- [ ] Dev 2 y el equipo confirmaron el cumplimiento funcional de US-07 mediante ejecución local y Docker, pruebas de rutas no permitidas, cabeceras de seguridad e integración de autenticación.
-- [ ] US-08 se probó con los contratos reales de incidentes y catálogos, incluidos filtros y permisos.
+- [x] Dev 2 confirmó el cumplimiento funcional de US-07 mediante ejecución local y Docker, pruebas de rutas no permitidas, cabeceras de seguridad e integración de autenticación.
+- [x] Copilot realizó una revisión estática de US-08 contra los criterios documentados; el alcance observado y las limitaciones de verificación quedaron registrados.
+- [ ] US-08 se probó con los contratos reales de incidentes y catálogos, incluidos filtros, permisos aplicados por el servidor y manejo de errores.
 - [ ] US-09 se contrastó con la API y las consultas SQL; se probaron los gráficos SVG, filtros y temas.
 - [ ] Cada historia se integró mediante un PR aprobado y sus pruebas quedaron documentadas.
 - [ ] La versión de este archivo coincide con el hito SemVer acordado para el release.

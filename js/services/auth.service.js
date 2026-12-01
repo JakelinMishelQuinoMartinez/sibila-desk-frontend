@@ -11,5 +11,7 @@ export class AuthService extends BaseService {
     return response;
   }
 
-  logout() { authStore.clear(); }
+  logout() {
+    authStore.clear();
+  }
 }
