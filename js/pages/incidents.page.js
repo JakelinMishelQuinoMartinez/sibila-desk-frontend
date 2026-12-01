@@ -17,8 +17,23 @@ const listFrom = (payload, key) => {
   if (Array.isArray(payload?.data?.[key])) return payload.data[key];
   return Array.isArray(payload?.data) ? payload.data : [];
 };
-const idOf = (item) => item.id ?? item.categoryId ?? item.category_id ?? item.priorityId ?? item.priority_id ?? item.statusId ?? item.status_id;
-const labelOf = (item) => item.name ?? item.categoryName ?? item.category_name ?? item.priorityName ?? item.priority_name ?? item.statusName ?? item.status_name ?? item.label ?? item.code ?? String(idOf(item) ?? '');
+const idOf = (item) => item.id
+  ?? item.categoryId
+  ?? item.category_id
+  ?? item.priorityId
+  ?? item.priority_id
+  ?? item.statusId
+  ?? item.status_id;
+const labelOf = (item) => item.name
+  ?? item.categoryName
+  ?? item.category_name
+  ?? item.priorityName
+  ?? item.priority_name
+  ?? item.statusName
+  ?? item.status_name
+  ?? item.label
+  ?? item.code
+  ?? String(idOf(item) ?? '');
 
 class IncidentsPage extends BasePage {
   constructor() {
@@ -34,12 +49,17 @@ class IncidentsPage extends BasePage {
     if (!AuthGuard.requireSession()) return;
     new ThemeManager().init();
     new NavbarComponent(this.root.querySelector('[data-navbar]'), {
-      onLogout: () => { new AuthService(apiClient).logout(); globalThis.location.assign('/index.html'); }
+      onLogout: () => {
+        new AuthService(apiClient).logout();
+        globalThis.location.assign('/index.html');
+      }
     }).render();
     this.canUpdateStatus = TI_ROLES.has(this.#roleFromToken());
     this.root.querySelector('#incident-form').addEventListener('submit', (event) => this.#create(event));
     this.root.querySelector('#incident-filters').addEventListener('submit', (event) => this.#filter(event));
-    this.root.querySelector('#incident-filters').addEventListener('reset', () => globalThis.setTimeout(() => this.#loadIncidents(), 0));
+    this.root.querySelector('#incident-filters').addEventListener('reset', () => {
+      globalThis.setTimeout(() => this.#loadIncidents(), 0);
+    });
     this.#initialize();
   }
 
@@ -47,10 +67,14 @@ class IncidentsPage extends BasePage {
     try {
       const token = globalThis.sessionStorage.getItem('sibila.accessToken');
       const payload = token?.split('.')[1];
-      if (!payload) return '';
+      if (!payload) {
+        return '';
+      }
       const decoded = JSON.parse(globalThis.atob(payload.replace(/-/g, '+').replace(/_/g, '/')));
       return String(decoded.roleCode ?? decoded.role ?? decoded.user?.roleCode ?? '').toUpperCase();
-    } catch { return ''; }
+    } catch {
+      return '';
+    }
   }
 
   async #initialize() {
@@ -64,11 +88,31 @@ class IncidentsPage extends BasePage {
         priorities: listFrom(priorities, 'priorities'),
         statuses: listFrom(statuses, 'statuses')
       };
-      this.#fillSelect(this.root.querySelector('#incident-category'), this.catalogData.categories, 'Selecciona una categoría');
-      this.#fillSelect(this.root.querySelector('#incident-priority'), this.catalogData.priorities, 'Selecciona una prioridad');
-      this.#fillSelect(this.root.querySelector('#incident-filters [name="categoryId"]'), this.catalogData.categories, 'Todas');
-      this.#fillSelect(this.root.querySelector('#incident-filters [name="priorityId"]'), this.catalogData.priorities, 'Todas');
-      this.#fillSelect(this.root.querySelector('#incident-filters [name="statusId"]'), this.catalogData.statuses, 'Todos');
+      this.#fillSelect(
+        this.root.querySelector('#incident-category'),
+        this.catalogData.categories,
+        'Selecciona una categoría'
+      );
+      this.#fillSelect(
+        this.root.querySelector('#incident-priority'),
+        this.catalogData.priorities,
+        'Selecciona una prioridad'
+      );
+      this.#fillSelect(
+        this.root.querySelector('#incident-filters [name="categoryId"]'),
+        this.catalogData.categories,
+        'Todas'
+      );
+      this.#fillSelect(
+        this.root.querySelector('#incident-filters [name="priorityId"]'),
+        this.catalogData.priorities,
+        'Todas'
+      );
+      this.#fillSelect(
+        this.root.querySelector('#incident-filters [name="statusId"]'),
+        this.catalogData.statuses,
+        'Todos'
+      );
       await this.#loadIncidents();
     } catch (cause) {
       DomSanitizer.setText(error, cause.message || 'No se pudieron cargar los catálogos.');
@@ -105,8 +149,13 @@ class IncidentsPage extends BasePage {
   #filter(event) {
     event.preventDefault();
     const form = event.currentTarget;
-    if (form.elements.startDate.value && form.elements.endDate.value && form.elements.startDate.value > form.elements.endDate.value) {
-      DomSanitizer.setText(this.root.querySelector('[data-list-error]'), 'La fecha inicial debe ser anterior a la fecha final.');
+    const startDate = form.elements.startDate.value;
+    const endDate = form.elements.endDate.value;
+    if (startDate && endDate && startDate > endDate) {
+      DomSanitizer.setText(
+        this.root.querySelector('[data-list-error]'),
+        'La fecha inicial debe ser anterior a la fecha final.'
+      );
       return;
     }
     this.#loadIncidents(Object.fromEntries(new FormData(form).entries()));
@@ -123,10 +172,13 @@ class IncidentsPage extends BasePage {
       await this.incidents.createIncident(Object.fromEntries(new FormData(form).entries()));
       form.reset();
       this.toast.show('Incidente registrado correctamente.');
-      await this.#loadIncidents(Object.fromEntries(new FormData(this.root.querySelector('#incident-filters')).entries()));
+      const filters = this.root.querySelector('#incident-filters');
+      await this.#loadIncidents(Object.fromEntries(new FormData(filters).entries()));
     } catch (cause) {
       DomSanitizer.setText(error, cause.message || 'No se pudo registrar el incidente.');
-    } finally { button.disabled = false; }
+    } finally {
+      button.disabled = false;
+    }
   }
 
   #renderIncidents(rows) {
@@ -162,7 +214,12 @@ class IncidentsPage extends BasePage {
     DomSanitizer.setText(description, incident.description);
     const metadata = document.createElement('p');
     metadata.className = 'incident-card__meta';
-    DomSanitizer.setText(metadata, [incident.category, incident.priority, this.#formatDate(incident.createdAt)].filter(Boolean).join(' · '));
+    const details = [
+      incident.category,
+      incident.priority,
+      this.#formatDate(incident.createdAt)
+    ].filter(Boolean);
+    DomSanitizer.setText(metadata, details.join(' · '));
     card.append(header, description, metadata);
     if (this.canUpdateStatus && this.catalogData.statuses.length && incident.id) {
       const label = document.createElement('label');
@@ -181,25 +238,36 @@ class IncidentsPage extends BasePage {
   }
 
   #formatDate(value) {
-    if (!value) return '';
+    if (!value) {
+      return '';
+    }
     const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? String(value) : new Intl.DateTimeFormat('es', { dateStyle: 'medium' }).format(date);
+    if (Number.isNaN(date.getTime())) {
+      return String(value);
+    }
+
+    return new Intl.DateTimeFormat('es', { dateStyle: 'medium' }).format(date);
   }
 
   async #changeStatus(id, select) {
     const previous = select.dataset.previousValue ?? '';
     const next = select.value;
-    if (!next || next === previous) return;
+    if (!next || next === previous) {
+      return;
+    }
     select.disabled = true;
     try {
       await this.incidents.updateStatus(id, next);
       select.dataset.previousValue = next;
       this.toast.show('Estado actualizado.');
-      await this.#loadIncidents(Object.fromEntries(new FormData(this.root.querySelector('#incident-filters')).entries()));
+      const filters = this.root.querySelector('#incident-filters');
+      await this.#loadIncidents(Object.fromEntries(new FormData(filters).entries()));
     } catch (cause) {
       select.value = previous;
       this.toast.show(cause.message || 'No se pudo actualizar el estado.', { role: 'alert' });
-    } finally { select.disabled = false; }
+    } finally {
+      select.disabled = false;
+    }
   }
 }
 
