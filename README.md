@@ -6,6 +6,19 @@ Interfaz web multipágina (MPA) 100% POO en JavaScript nativo (ES Modules) para 
 
 ---
 
+## Acceso en Producción (Railway + Qdrant Cloud)
+
+La plataforma completa se encuentra desplegada y operativa en producción (sin necesidad de levantar servidores locales):
+
+| Servicio | URL Pública | Descripción |
+|---|---|---|
+| **Aplicación Web (Frontend)** | https://sibila-frontend-production-befe5b45.up.railway.app | Acceso principal para usuarios, incidentes, dashboard analítico, base de conocimiento y asistente IA |
+| **API Backend (Health)** | https://sibila-backend-production.up.railway.app/api/v1/health | Verificación de estado y versión del servidor Express 5 |
+| **Documentación Swagger** | https://sibila-backend-production.up.railway.app/api/docs | Especificación OpenAPI 3.0 interactiva de los endpoints |
+| **Orquestador n8n** | https://sibila-n8n-production.up.railway.app | Flujos productivos de indexación vectorial (Flow 1) y asistencia RAG (Flow 2) |
+
+---
+
 ## Ecosistema de 3 Repositorios Hermanos (`sibila-net`)
 
 Sibila Desk opera de forma desacoplada en tres repositorios hermanos conectados en la red Docker externa `sibila-net`:
@@ -130,3 +143,12 @@ Get-ChildItem -Recurse -Filter *.js | ForEach-Object { node --check $_.FullName 
 
 - Desarrollo en ramas `feature/*` y `fix/*` integradas en `develop` mediante Pull Request.
 - Consolidación de lanzamientos en `release/v*` con fusión hacia `main`, etiqueta anotada (`git tag -a`) y back-merge hacia `develop`.
+
+---
+
+## Enlaces de Acceso Rápido en Producción (Railway)
+
+- **Aplicación Web (Frontend):** https://sibila-frontend-production-befe5b45.up.railway.app
+- **API Backend (Health):** https://sibila-backend-production.up.railway.app/api/v1/health
+- **Documentación Swagger:** https://sibila-backend-production.up.railway.app/api/docs
+- **Orquestador n8n:** https://sibila-n8n-production.up.railway.app
