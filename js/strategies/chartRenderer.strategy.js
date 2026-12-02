@@ -1,5 +1,5 @@
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const COLORS = ['#315b48', '#7b9f83', '#c29a59', '#a65c4d', '#65758b', '#9b86a8'];
+const COLORS = ['#c88725', '#1d4ed8', '#15803d', '#b91c1c', '#7c3aed', '#0f766e'];
 const VALUE_KEYS = ['value', 'total', 'count', 'amount', 'totalIncidents', 'avgResolutionHours'];
 const numberOf = (row) => {
   if (!row || typeof row !== 'object') return null;
