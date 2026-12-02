@@ -215,15 +215,18 @@ test('ArticleService and AiAssistantService target expected backend endpoints an
   assert.deepEqual(requests[4].body, { score: 4, comment: 'Claro' });
 });
 
-test('Login pages expose demo quick-access buttons for all 4 RBAC roles', () => {
-  const expectedRoles = ['ADMIN', 'SUPPORT_LEAD', 'SUPPORT_TECH', 'REQUESTER'];
-  for (const relativePath of ['index.html', 'pages/login.html']) {
-    const html = readFileSync(resolve(process.cwd(), relativePath), 'utf8');
-    for (const role of expectedRoles) {
-      assert.ok(
-        html.includes(`data-demo-role="${role}"`),
-        `${relativePath} debe incluir botón demo para el rol ${role}`
-      );
-    }
+test('Login pages and script do not expose hardcoded demo credential autofill buttons', () => {
+  for (const relativePath of ['index.html', 'pages/login.html', 'js/pages/login.page.js']) {
+    const content = readFileSync(resolve(process.cwd(), relativePath), 'utf8');
+    assert.equal(
+      content.includes('data-demo-role'),
+      false,
+      `${relativePath} no debe exponer botones de autocompletado de credenciales`
+    );
+    assert.equal(
+      content.includes('DEMO_ACCOUNTS'),
+      false,
+      `${relativePath} no debe contener credenciales demo embebidas`
+    );
   }
 });

@@ -4,25 +4,6 @@ import { AuthGuard } from '../core/auth.guard.js';
 import { ThemeManager } from '../core/theme.manager.js';
 import { AuthService } from '../services/auth.service.js';
 
-const DEMO_ACCOUNTS = Object.freeze({
-  ADMIN: Object.freeze({
-    email: 'admin@sibiladesk.local',
-    password: 'SibilaAdmin2026!'
-  }),
-  SUPPORT_LEAD: Object.freeze({
-    email: 'lead.support@sibiladesk.local',
-    password: 'SibilaLead2026!'
-  }),
-  SUPPORT_TECH: Object.freeze({
-    email: 'tech.software@sibiladesk.local',
-    password: 'SibilaTech2026!'
-  }),
-  REQUESTER: Object.freeze({
-    email: 'ops.requester1@sibiladesk.local',
-    password: 'SibilaReq2026!'
-  })
-});
-
 class LoginPage extends BasePage {
   constructor() {
     super();
@@ -40,31 +21,6 @@ class LoginPage extends BasePage {
       return;
     }
     form.addEventListener('submit', (event) => this.handleSubmit(event, form));
-    this.bindDemoAccounts(form);
-  }
-
-  bindDemoAccounts(form) {
-    const buttons = this.root.querySelectorAll('[data-demo-role]');
-    for (const button of buttons) {
-      button.addEventListener('click', () => {
-        const account = DEMO_ACCOUNTS[button.dataset.demoRole];
-        if (!account) {
-          return;
-        }
-        form.elements.email.value = account.email;
-        form.elements.password.value = account.password;
-        form.elements.email.removeAttribute('aria-invalid');
-        form.elements.password.removeAttribute('aria-invalid');
-        const error = this.root.querySelector('#login-error');
-        if (error) {
-          error.textContent = '';
-        }
-        const submit = form.querySelector('[type="submit"]');
-        if (submit) {
-          submit.focus();
-        }
-      });
-    }
   }
 
   async handleSubmit(event, form) {
