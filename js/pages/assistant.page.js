@@ -1,14 +1,23 @@
 import { apiClient } from '../clients/api.client.js';
 import { AuthGuard } from '../core/auth.guard.js';
 import { BasePage } from '../core/base.page.js';
+import { ChatCommandParser } from '../core/chatCommand.parser.js';
 import { DomSanitizer } from '../core/dom.sanitizer.js';
+import {
+  SIBILA_COMMANDS,
+  SIBILA_IDENTITY,
+  SIBILA_RAG_PARAMETERS,
+  SIBILA_SYSTEM_PROMPT
+} from '../core/sibilaPrompt.config.js';
 import { ThemeManager } from '../core/theme.manager.js';
 import { NavbarComponent } from '../components/navbar.component.js';
 import { RatingStarsComponent } from '../components/ratingStars.component.js';
+import { TechSheetComponent } from '../components/techSheet.component.js';
 import { ToastComponent } from '../components/toast.component.js';
+import { AiAssistantService } from '../services/aiAssistant.service.js';
+import { ArticleService } from '../services/article.service.js';
 import { AuthService } from '../services/auth.service.js';
 import { IncidentService } from '../services/incident.service.js';
-import { AiAssistantService } from '../services/aiAssistant.service.js';
 import { authStore } from '../store/auth.store.js';
 
 const TI_ROLES = new Set(['ADMIN', 'SUPPORT_LEAD', 'SUPPORT_TECH']);
@@ -16,24 +25,39 @@ const TI_ROLES = new Set(['ADMIN', 'SUPPORT_LEAD', 'SUPPORT_TECH']);
 class AssistantPage extends BasePage {
   #incidentsService;
   #aiService;
+  #articleService;
   #toast;
+  #isTiUser;
+  #isSending;
   #incidentsById;
   #selectedIncidentId;
+  #lastArticleId;
+  #lastSources;
+  #activeSheetArticle;
 
   constructor() {
     super();
     this.#incidentsService = new IncidentService(apiClient);
     this.#aiService = new AiAssistantService(apiClient);
+    this.#articleService = new ArticleService(apiClient);
     this.#toast = new ToastComponent();
+    this.#isTiUser = false;
+    this.#isSending = false;
     this.#incidentsById = new Map();
     this.#selectedIncidentId = '';
+    this.#lastArticleId = null;
+    this.#lastSources = [];
+    this.#activeSheetArticle = null;
   }
 
   mount() {
     if (!AuthGuard.requireSession()) {
       return;
     }
+
     const roleCode = authStore.roleCode;
+    this.#isTiUser = !roleCode || TI_ROLES.has(roleCode);
+
     new NavbarComponent(this.root.querySelector('[data-navbar]'), {
       roleCode,
       onLogout: () => {
@@ -43,34 +67,197 @@ class AssistantPage extends BasePage {
     }).render();
     new ThemeManager().init();
 
-    const isTiUser = !roleCode || TI_ROLES.has(roleCode);
-    const restrictedPanel = this.root.querySelector('[data-assistant-restricted]');
-    const workspacePanel = this.root.querySelector('[data-assistant-workspace]');
-    const historyPanel = this.root.querySelector('[data-assistant-history-section]');
+    this.#configureMode();
+    this.#bindModals();
+    this.#bindToolbarAndComposer();
+    this.#renderGreeting();
 
-    if (!isTiUser) {
-      if (restrictedPanel) restrictedPanel.hidden = false;
-      if (workspacePanel) workspacePanel.hidden = true;
-      if (historyPanel) historyPanel.hidden = true;
-      return;
+    if (this.#isTiUser) {
+      this.#loadIncidents();
     }
-
-    if (restrictedPanel) restrictedPanel.hidden = true;
-    if (workspacePanel) workspacePanel.hidden = false;
-    if (historyPanel) historyPanel.hidden = false;
-
-    const select = this.root.querySelector('#assistant-incident');
-    select?.addEventListener('change', () => this.#handleIncidentSelection(select.value));
-
-    this.root.querySelector('#assistant-form')?.addEventListener('submit', (event) => this.#handleSubmit(event));
-    this.#initialize();
   }
 
-  async #initialize() {
+  #configureMode() {
+    const modeLabel = this.root.querySelector('[data-chat-mode]');
+    const incidentPicker = this.root.querySelector('[data-incident-picker]');
+    const historyBtn = this.root.querySelector('[data-load-history]');
+
+    if (this.#isTiUser) {
+      DomSanitizer.setText(
+        modeLabel,
+        'Modo soporte TI · RAG Gemini 2.5 Flash + Qdrant Cloud (umbral verificado)'
+      );
+      if (incidentPicker) incidentPicker.hidden = false;
+      if (historyBtn) historyBtn.hidden = false;
+    } else {
+      DomSanitizer.setText(
+        modeLabel,
+        'Modo consulta · Búsqueda directa en base de conocimiento verificada'
+      );
+      if (incidentPicker) incidentPicker.hidden = true;
+      if (historyBtn) historyBtn.hidden = true;
+    }
+  }
+
+  #bindModals() {
+    this.root.querySelectorAll('[data-close-modal]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const dialogId = button.getAttribute('data-close-modal');
+        this.root.getElementById(dialogId)?.close();
+      });
+    });
+
+    this.root.querySelector('[data-insert-sheet]')?.addEventListener('click', () => {
+      if (!this.#activeSheetArticle) {
+        return;
+      }
+      this.root.getElementById('tech-sheet-modal')?.close();
+      this.#appendTechSheetBubble(this.#activeSheetArticle);
+    });
+
+    this.#populatePromptModal();
+    this.#populateHelpModal();
+  }
+
+  #populatePromptModal() {
+    const paramsRoot = this.root.querySelector('[data-prompt-params]');
+    const promptPre = this.root.querySelector('[data-prompt-text]');
+    if (paramsRoot) {
+      const list = document.createElement('ul');
+      list.className = 'prompt-params__list';
+      const rows = [
+        ['Modelo generativo', SIBILA_RAG_PARAMETERS.generativeModel],
+        ['Embeddings', SIBILA_RAG_PARAMETERS.embeddingModel],
+        ['Temperatura', SIBILA_RAG_PARAMETERS.temperature],
+        ['Vector store', SIBILA_RAG_PARAMETERS.vectorStore],
+        ['Umbral de similitud', SIBILA_RAG_PARAMETERS.defaultThreshold],
+        ['Contrato de salida', SIBILA_RAG_PARAMETERS.responseFormat]
+      ];
+      for (const [label, value] of rows) {
+        const li = document.createElement('li');
+        const strong = document.createElement('strong');
+        DomSanitizer.setText(strong, `${label}: `);
+        const span = document.createElement('span');
+        DomSanitizer.setText(span, value);
+        li.append(strong, span);
+        list.append(li);
+      }
+      paramsRoot.replaceChildren(list);
+    }
+    if (promptPre) {
+      DomSanitizer.setText(promptPre, SIBILA_SYSTEM_PROMPT);
+    }
+  }
+
+  #populateHelpModal() {
+    const helpRoot = this.root.querySelector('[data-help-list]');
+    if (!helpRoot) {
+      return;
+    }
+    const intro = document.createElement('p');
+    intro.className = 'muted';
+    DomSanitizer.setText(
+      intro,
+      'Escribe directamente tu duda técnica o ejecuta cualquiera de los comandos disponibles:'
+    );
+    const list = document.createElement('ul');
+    list.className = 'help-command-list';
+    for (const item of SIBILA_COMMANDS) {
+      const li = document.createElement('li');
+      const code = document.createElement('code');
+      DomSanitizer.setText(code, item.command);
+      const desc = document.createElement('span');
+      DomSanitizer.setText(desc, ` — ${item.description}`);
+      li.append(code, desc);
+      list.append(li);
+    }
+    helpRoot.replaceChildren(intro, list);
+  }
+
+  #bindToolbarAndComposer() {
+    const menu = this.root.querySelector('[data-chat-menu]');
+    const closeMenu = () => {
+      if (menu) menu.open = false;
+    };
+
+    this.root.querySelector('[data-open-prompt]')?.addEventListener('click', () => {
+      closeMenu();
+      this.root.getElementById('prompt-modal')?.showModal();
+    });
+
+    this.root.querySelector('[data-open-help]')?.addEventListener('click', () => {
+      closeMenu();
+      this.root.getElementById('help-modal')?.showModal();
+    });
+
+    this.root.querySelector('[data-load-history]')?.addEventListener('click', () => {
+      closeMenu();
+      this.#loadIncidentHistoryIntoChat();
+    });
+
+    this.root.querySelector('[data-clear-chat]')?.addEventListener('click', () => {
+      closeMenu();
+      this.#clearConversation();
+    });
+
+    const select = this.root.querySelector('#assistant-incident');
+    select?.addEventListener('change', () => {
+      this.#selectedIncidentId = String(select.value ?? '').trim();
+    });
+
+    this.root.querySelectorAll('[data-quick-command]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const command = button.getAttribute('data-quick-command') ?? '';
+        this.#processRawInput(command);
+      });
+    });
+
+    this.root.querySelectorAll('[data-quick-query]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const queryText = button.getAttribute('data-quick-query') ?? '';
+        const input = this.root.querySelector('#chat-input');
+        if (input) {
+          input.value = queryText;
+          input.focus();
+        }
+        this.#processRawInput(queryText);
+      });
+    });
+
+    const composer = this.root.querySelector('#chat-composer');
+    const input = this.root.querySelector('#chat-input');
+
+    composer?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (!input) return;
+      const raw = input.value;
+      input.value = '';
+      this.#resizeComposer(input);
+      this.#processRawInput(raw);
+    });
+
+    input?.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+        event.preventDefault();
+        composer?.requestSubmit();
+      }
+    });
+
+    input?.addEventListener('input', () => this.#resizeComposer(input));
+  }
+
+  #resizeComposer(textarea) {
+    textarea.style.height = 'auto';
+    textarea.style.height = `${Math.min(textarea.scrollHeight, 160)}px`;
+  }
+
+  async #loadIncidents() {
+    const select = this.root.querySelector('#assistant-incident');
+    if (!select) {
+      return;
+    }
     const params = new URLSearchParams(globalThis.location?.search ?? '');
     const requestedIncidentId = params.get('incidentId')?.trim() ?? '';
-    const select = this.root.querySelector('#assistant-incident');
-    const errorNode = this.root.querySelector('[data-assistant-error]');
 
     try {
       const incidents = await this.#incidentsService.getIncidents({ limit: 50 });
@@ -81,269 +268,531 @@ class AssistantPage extends BasePage {
         }
       }
 
-      this.#fillIncidentSelect(select, incidents, requestedIncidentId);
+      const options = [new Option('Selecciona un incidente…', '')];
+      for (const item of incidents) {
+        const opt = document.createElement('option');
+        opt.value = String(item.id ?? '');
+        const statusText = item.status?.name ?? item.statusName ?? '';
+        const label = `#${item.id} — ${item.title || 'Sin título'}${statusText ? ` (${statusText})` : ''}`;
+        DomSanitizer.setText(opt, label);
+        options.push(opt);
+      }
+
+      if (requestedIncidentId && !this.#incidentsById.has(requestedIncidentId)) {
+        const fallbackOpt = document.createElement('option');
+        fallbackOpt.value = requestedIncidentId;
+        DomSanitizer.setText(fallbackOpt, `Incidente #${requestedIncidentId}`);
+        options.push(fallbackOpt);
+      }
+
+      select.replaceChildren(...options);
       const initialId = requestedIncidentId || (incidents[0]?.id ? String(incidents[0].id) : '');
       if (initialId) {
         select.value = initialId;
-        await this.#handleIncidentSelection(initialId);
-      } else {
-        DomSanitizer.setText(
-          this.root.querySelector('[data-assistant-history]'),
-          'No hay incidentes disponibles para consultar.'
-        );
+        this.#selectedIncidentId = initialId;
       }
     } catch (cause) {
-      DomSanitizer.setText(errorNode, cause?.message || 'No se pudieron cargar los incidentes.');
+      this.#appendErrorBubble(cause?.message || 'No se pudieron cargar los incidentes para asociar consultas.');
     }
   }
 
-  #fillIncidentSelect(select, incidents, requestedId) {
-    const options = [];
-    if (!incidents.length) {
-      options.push(new Option('Sin incidentes disponibles', ''));
-      select.replaceChildren(...options);
+  #renderGreeting() {
+    const bubble = this.#createMessageContainer('assistant');
+    const title = document.createElement('p');
+    title.className = 'chat-bubble__lead';
+    DomSanitizer.setText(title, SIBILA_IDENTITY.greeting);
+    const hint = document.createElement('p');
+    hint.className = 'muted chat-bubble__hint';
+    DomSanitizer.setText(
+      hint,
+      'Comandos rápidos: /ficha (ver ficha técnica de la última solución), /buscar <texto>, /prompt y /ayuda.'
+    );
+    bubble.content.append(title, hint);
+    this.#scrollToBottom();
+  }
+
+  #clearConversation() {
+    const container = this.root.querySelector('#chat-messages');
+    if (container) {
+      container.replaceChildren();
+    }
+    this.#lastArticleId = null;
+    this.#lastSources = [];
+    this.#renderGreeting();
+    this.#toast.show('Conversación reiniciada.');
+  }
+
+  async #processRawInput(rawText) {
+    if (this.#isSending) {
       return;
     }
-    const placeholder = new Option('Selecciona un incidente', '');
-    options.push(placeholder);
 
-    for (const item of incidents) {
-      const opt = document.createElement('option');
-      opt.value = String(item.id ?? '');
-      const statusText = item.status?.name ?? item.statusName ?? '';
-      const label = `#${item.id} — ${item.title || 'Sin título'}${statusText ? ` (${statusText})` : ''}`;
-      DomSanitizer.setText(opt, label);
-      options.push(opt);
+    const parsed = ChatCommandParser.parse(rawText);
+    if (parsed.type === 'empty') {
+      return;
     }
 
-    if (requestedId && !this.#incidentsById.has(requestedId)) {
-      const extra = document.createElement('option');
-      extra.value = requestedId;
-      DomSanitizer.setText(extra, `Incidente #${requestedId}`);
-      options.push(extra);
+    if (parsed.type === 'clear') {
+      this.#clearConversation();
+      return;
     }
-    select.replaceChildren(...options);
+
+    this.#appendUserBubble(rawText.trim());
+
+    if (parsed.type === 'invalid_command') {
+      this.#appendErrorBubble(parsed.message);
+      return;
+    }
+
+    if (parsed.type === 'prompt') {
+      this.#appendPromptBubble();
+      return;
+    }
+
+    if (parsed.type === 'help') {
+      this.#appendHelpBubble();
+      return;
+    }
+
+    if (parsed.type === 'sheet') {
+      await this.#handleTechSheetCommand(parsed.articleId);
+      return;
+    }
+
+    if (parsed.type === 'search') {
+      await this.#handleDirectSearch(parsed.query);
+      return;
+    }
+
+    await this.#handleTechnicalQuestion(parsed.text);
   }
 
-  async #handleIncidentSelection(incidentId) {
-    this.#selectedIncidentId = String(incidentId ?? '').trim();
-    const titleInput = this.root.querySelector('#assistant-title');
-    const descriptionInput = this.root.querySelector('#assistant-description');
-    const latestSection = this.root.querySelector('[data-assistant-latest-section]');
-    if (latestSection) {
-      latestSection.hidden = true;
+  async #handleTechnicalQuestion(questionText) {
+    if (!this.#isTiUser) {
+      await this.#handleDirectSearch(questionText);
+      return;
     }
 
-    const incident = this.#incidentsById.get(this.#selectedIncidentId);
-    if (incident) {
-      titleInput.value = incident.title ?? '';
-      descriptionInput.value = incident.description ?? '';
+    const incidentId = this.#selectedIncidentId || this.root.querySelector('#assistant-incident')?.value;
+    if (!incidentId) {
+      this.#appendErrorBubble('Selecciona un incidente activo en la barra superior antes de consultar el pipeline RAG.');
+      return;
     }
 
-    if (this.#selectedIncidentId) {
-      await this.#loadHistory(this.#selectedIncidentId);
-    } else {
-      DomSanitizer.setText(this.root.querySelector('[data-history-count]'), '');
-      DomSanitizer.setText(
-        this.root.querySelector('[data-assistant-history]'),
-        'Selecciona un incidente para ver su historial de consultas RAG.'
-      );
-    }
-  }
-
-  async #handleSubmit(event) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const errorNode = this.root.querySelector('[data-assistant-error]');
-    const submitButton = this.root.querySelector('[data-assistant-submit]');
-    const latestSection = this.root.querySelector('[data-assistant-latest-section]');
-    const latestRoot = this.root.querySelector('[data-assistant-latest]');
-    DomSanitizer.setText(errorNode, '');
-
-    const incidentId = form.elements.incidentId.value;
-    const title = form.elements.title.value;
-    const description = form.elements.description.value;
     const incident = this.#incidentsById.get(String(incidentId));
+    const title = incident?.title ?? 'Consulta directa en chat Sibila';
     const categoryCode = incident?.category?.code ?? incident?.categoryCode ?? undefined;
 
-    submitButton.disabled = true;
-    DomSanitizer.setText(submitButton, 'Consultando base de conocimiento…');
+    this.#setSendingState(true);
+    const pendingBubble = this.#appendLoadingBubble('Consultando base de conocimiento verificada y sintetizando respuesta…');
 
     try {
       const response = await this.#aiService.requestAssistance(incidentId, {
         title,
-        description,
+        description: questionText,
         categoryCode
       });
-      if (latestSection && latestRoot) {
-        latestSection.hidden = false;
-        latestRoot.replaceChildren(this.#buildResponseCard(response, { isLatest: true }));
-      }
-      this.#toast.show(
-        response.status === 'NO_RESULTS'
-          ? 'Consulta completada sin artículos coincidentes en la base de conocimiento.'
-          : 'Sugerencia generada por el Asistente IA.'
-      );
-      await this.#loadHistory(incidentId);
+      pendingBubble.remove();
+      this.#appendRagResponseBubble(response);
     } catch (cause) {
-      DomSanitizer.setText(
-        errorNode,
+      pendingBubble.remove();
+      this.#appendErrorBubble(
         cause?.message || 'El servicio de asistencia IA no está disponible en este momento.'
       );
     } finally {
-      submitButton.disabled = false;
-      DomSanitizer.setText(submitButton, 'Consultar Asistente IA');
+      this.#setSendingState(false);
+      this.root.querySelector('#chat-input')?.focus();
     }
   }
 
-  async #loadHistory(incidentId) {
-    const historyNode = this.root.querySelector('[data-assistant-history]');
-    const errorNode = this.root.querySelector('[data-history-error]');
-    const countNode = this.root.querySelector('[data-history-count]');
-    DomSanitizer.setText(errorNode, '');
-    DomSanitizer.setText(historyNode, 'Cargando historial de consultas…');
+  async #handleDirectSearch(searchText) {
+    this.#setSendingState(true);
+    const pendingBubble = this.#appendLoadingBubble(`Buscando "${searchText}" en la base de conocimiento verificada…`);
 
     try {
-      const assists = await this.#aiService.getIncidentAssists(incidentId);
-      DomSanitizer.setText(
-        countNode,
-        `${assists.length} ${assists.length === 1 ? 'consulta registrada' : 'consultas registradas'}`
-      );
-      if (!assists.length) {
-        const empty = document.createElement('p');
-        empty.className = 'muted';
-        DomSanitizer.setText(empty, 'Este incidente aún no tiene consultas al Asistente IA.');
-        historyNode.replaceChildren(empty);
-        return;
-      }
-      const fragment = document.createDocumentFragment();
-      for (const item of assists) {
-        fragment.append(this.#buildResponseCard(item));
-      }
-      historyNode.replaceChildren(fragment);
+      const result = await this.#articleService.getArticles({ search: searchText, limit: 5 });
+      pendingBubble.remove();
+      this.#appendSearchResultsBubble(searchText, result.items);
     } catch (cause) {
-      DomSanitizer.setText(errorNode, cause?.message || 'No se pudo cargar el historial del incidente.');
-      DomSanitizer.setText(historyNode, '');
+      pendingBubble.remove();
+      this.#appendErrorBubble(cause?.message || 'No se pudo consultar la base de conocimiento.');
+    } finally {
+      this.#setSendingState(false);
+      this.root.querySelector('#chat-input')?.focus();
     }
   }
 
-  #buildResponseCard(item, { isLatest = false } = {}) {
-    const card = document.createElement('article');
-    card.className = isLatest ? 'assistant-response assistant-response--latest' : 'assistant-response';
+  async #handleTechSheetCommand(requestedId) {
+    const targetId = requestedId ?? this.#lastArticleId ?? this.#lastSources[0]?.articleId ?? null;
+    if (!targetId) {
+      this.#appendErrorBubble(
+        'Todavía no hay una solución reciente en la conversación. Realiza primero una consulta o escribe /ficha <id> (por ejemplo: /ficha 1).'
+      );
+      return;
+    }
+
+    this.#setSendingState(true);
+    const pendingBubble = this.#appendLoadingBubble(`Cargando ficha técnica del artículo #${targetId}…`);
+
+    try {
+      const article = await this.#articleService.getArticleById(targetId);
+      pendingBubble.remove();
+      this.#lastArticleId = article.id ?? targetId;
+      this.#appendTechSheetBubble(article);
+    } catch (cause) {
+      pendingBubble.remove();
+      this.#appendErrorBubble(cause?.message || `No se pudo obtener la ficha técnica #${targetId}.`);
+    } finally {
+      this.#setSendingState(false);
+      this.root.querySelector('#chat-input')?.focus();
+    }
+  }
+
+  async #loadIncidentHistoryIntoChat() {
+    const incidentId = this.#selectedIncidentId || this.root.querySelector('#assistant-incident')?.value;
+    if (!incidentId) {
+      this.#appendErrorBubble('Selecciona primero un incidente para cargar su historial.');
+      return;
+    }
+
+    this.#setSendingState(true);
+    const pendingBubble = this.#appendLoadingBubble(`Cargando historial del incidente #${incidentId}…`);
+    try {
+      const assists = await this.#aiService.getIncidentAssists(incidentId);
+      pendingBubble.remove();
+      if (!assists.length) {
+        this.#appendInfoBubble(`El incidente #${incidentId} aún no tiene consultas registradas.`);
+        return;
+      }
+      this.#appendInfoBubble(`Historial del incidente #${incidentId}: ${assists.length} ${assists.length === 1 ? 'consulta' : 'consultas'} recuperadas.`);
+      for (const item of assists) {
+        this.#appendRagResponseBubble(item);
+      }
+    } catch (cause) {
+      pendingBubble.remove();
+      this.#appendErrorBubble(cause?.message || 'No se pudo cargar el historial del incidente.');
+    } finally {
+      this.#setSendingState(false);
+    }
+  }
+
+  async #openTechSheetModal(articleId) {
+    try {
+      const article = await this.#articleService.getArticleById(articleId);
+      this.#activeSheetArticle = article;
+      this.#lastArticleId = article.id ?? articleId;
+      const root = this.root.querySelector('[data-tech-sheet-root]');
+      if (root) {
+        new TechSheetComponent(root).render(article);
+      }
+      this.root.getElementById('tech-sheet-modal')?.showModal();
+    } catch (cause) {
+      this.#toast.show(cause?.message || 'No se pudo cargar la ficha técnica.', { role: 'alert' });
+    }
+  }
+
+  #createMessageContainer(role) {
+    const container = this.root.querySelector('#chat-messages');
+    const wrapper = document.createElement('div');
+    wrapper.className = `chat-message chat-message--${role}`;
+
+    const avatar = document.createElement('div');
+    avatar.className = 'chat-avatar';
+    DomSanitizer.setText(avatar, role === 'user' ? 'Tu' : SIBILA_IDENTITY.avatar);
+
+    const content = document.createElement('div');
+    content.className = 'chat-bubble';
+
+    wrapper.append(avatar, content);
+    container.append(wrapper);
+    this.#scrollToBottom();
+    return { wrapper, content };
+  }
+
+  #appendUserBubble(text) {
+    const { content } = this.#createMessageContainer('user');
+    const paragraph = document.createElement('p');
+    DomSanitizer.setText(paragraph, text);
+    content.append(paragraph);
+    this.#scrollToBottom();
+  }
+
+  #appendLoadingBubble(text) {
+    const { wrapper, content } = this.#createMessageContainer('assistant');
+    wrapper.classList.add('chat-message--pending');
+    const paragraph = document.createElement('p');
+    paragraph.className = 'muted';
+    DomSanitizer.setText(paragraph, text);
+    content.append(paragraph);
+    this.#scrollToBottom();
+    return wrapper;
+  }
+
+  #appendInfoBubble(text) {
+    const { content } = this.#createMessageContainer('assistant');
+    const paragraph = document.createElement('p');
+    DomSanitizer.setText(paragraph, text);
+    content.append(paragraph);
+    this.#scrollToBottom();
+  }
+
+  #appendErrorBubble(text) {
+    const { content } = this.#createMessageContainer('assistant');
+    content.classList.add('chat-bubble--error');
+    const paragraph = document.createElement('p');
+    DomSanitizer.setText(paragraph, text);
+    content.append(paragraph);
+    this.#scrollToBottom();
+  }
+
+  #appendPromptBubble() {
+    const { content } = this.#createMessageContainer('assistant');
+    const heading = document.createElement('strong');
+    DomSanitizer.setText(heading, 'System Prompt inalterable de Sibila Desk');
+    const pre = document.createElement('pre');
+    pre.className = 'prompt-preview';
+    DomSanitizer.setText(pre, SIBILA_SYSTEM_PROMPT);
+    content.append(heading, pre);
+    this.#scrollToBottom();
+  }
+
+  #appendHelpBubble() {
+    const { content } = this.#createMessageContainer('assistant');
+    const heading = document.createElement('strong');
+    DomSanitizer.setText(heading, 'Comandos disponibles en Sibila');
+    const list = document.createElement('ul');
+    list.className = 'help-command-list';
+    for (const item of SIBILA_COMMANDS) {
+      const li = document.createElement('li');
+      const code = document.createElement('code');
+      DomSanitizer.setText(code, item.command);
+      const span = document.createElement('span');
+      DomSanitizer.setText(span, ` — ${item.description}`);
+      li.append(code, span);
+      list.append(li);
+    }
+    content.append(heading, list);
+    this.#scrollToBottom();
+  }
+
+  #appendTechSheetBubble(article) {
+    const { content } = this.#createMessageContainer('assistant');
+    const sheetHost = document.createElement('div');
+    new TechSheetComponent(sheetHost).render(article);
+
+    const footerActions = document.createElement('div');
+    footerActions.className = 'knowledge-actions';
+    const modalBtn = document.createElement('button');
+    modalBtn.type = 'button';
+    modalBtn.className = 'button button--quiet';
+    DomSanitizer.setText(modalBtn, 'Abrir ficha en ventana');
+    modalBtn.addEventListener('click', () => this.#openTechSheetModal(article.id));
+    footerActions.append(modalBtn);
+
+    content.append(sheetHost, footerActions);
+    this.#scrollToBottom();
+  }
+
+  #appendSearchResultsBubble(searchText, items) {
+    const { content } = this.#createMessageContainer('assistant');
+    if (!items.length) {
+      const notice = document.createElement('div');
+      notice.className = 'assistant-empty-notice';
+      const p = document.createElement('p');
+      DomSanitizer.setText(
+        p,
+        `No encontré artículos verificados relacionados con "${searchText}". Prueba con otro término o registra el caso en Incidentes.`
+      );
+      notice.append(p);
+      content.append(notice);
+      this.#scrollToBottom();
+      return;
+    }
+
+    this.#lastArticleId = items[0].id;
+    this.#lastSources = items.map((item) => ({ articleId: item.id, title: item.title }));
+
+    const intro = document.createElement('p');
+    DomSanitizer.setText(
+      intro,
+      `Encontré ${items.length} ${items.length === 1 ? 'solución verificada' : 'soluciones verificadas'} para "${searchText}":`
+    );
+    content.append(intro);
+
+    const list = document.createElement('ul');
+    list.className = 'source-list';
+    for (const item of items) {
+      const li = document.createElement('li');
+      li.className = 'source-item source-item--interactive';
+
+      const info = document.createElement('div');
+      const title = document.createElement('strong');
+      DomSanitizer.setText(title, `#${item.id} — ${item.title}`);
+      const solutionPreview = document.createElement('p');
+      solutionPreview.className = 'muted';
+      DomSanitizer.setText(solutionPreview, item.solution);
+      info.append(title, solutionPreview);
+
+      const sheetBtn = document.createElement('button');
+      sheetBtn.type = 'button';
+      sheetBtn.className = 'button button--quiet';
+      DomSanitizer.setText(sheetBtn, 'Ver ficha técnica');
+      sheetBtn.addEventListener('click', () => this.#openTechSheetModal(item.id));
+
+      li.append(info, sheetBtn);
+      list.append(li);
+    }
+
+    const hint = document.createElement('p');
+    hint.className = 'muted chat-bubble__hint';
+    DomSanitizer.setText(
+      hint,
+      `Escribe /ficha para ver el detalle completo del artículo #${items[0].id} o /ficha <id> para cualquier resultado.`
+    );
+
+    content.append(list, hint);
+    this.#scrollToBottom();
+  }
+
+  #appendRagResponseBubble(item) {
+    const { content } = this.#createMessageContainer('assistant');
 
     const header = document.createElement('div');
     header.className = 'knowledge-card__heading';
-    const metaTitle = document.createElement('div');
-    const title = document.createElement('h3');
-    DomSanitizer.setText(title, item.queryId ? `Consulta #${item.queryId}` : 'Resultado RAG');
-    const meta = document.createElement('p');
+    const meta = document.createElement('span');
     meta.className = 'incident-card__meta';
-    const parts = [
-      `Modelo: ${item.modelUsed}`,
-      `Umbral: ${Math.round(item.appliedThreshold * 100)}%`,
-      item.createdAt ? this.#formatDateTime(item.createdAt) : ''
-    ].filter(Boolean);
-    DomSanitizer.setText(meta, parts.join(' · '));
-    metaTitle.append(title, meta);
-
-    const statusBadge = document.createElement('span');
-    statusBadge.className = item.status === 'ANSWERED' ? 'badge badge--ok' : 'badge badge--warn';
-    DomSanitizer.setText(statusBadge, item.status === 'ANSWERED' ? 'ANSWERED' : 'NO_RESULTS');
-    header.append(metaTitle, statusBadge);
-    card.append(header);
-
-    if (item.question) {
-      const questionBox = document.createElement('p');
-      questionBox.className = 'assistant-question';
-      const label = document.createElement('strong');
-      DomSanitizer.setText(label, 'Consulta enviada: ');
-      const text = document.createElement('span');
-      DomSanitizer.setText(text, item.question);
-      questionBox.append(label, text);
-      card.append(questionBox);
-    }
+    DomSanitizer.setText(
+      meta,
+      [
+        item.queryId ? `Consulta #${item.queryId}` : 'Respuesta RAG',
+        `Modelo: ${item.modelUsed}`,
+        `Umbral: ${Math.round(item.appliedThreshold * 100)}%`
+      ].join(' · ')
+    );
+    const badge = document.createElement('span');
+    badge.className = item.status === 'ANSWERED' ? 'badge badge--ok' : 'badge badge--warn';
+    DomSanitizer.setText(badge, item.status);
+    header.append(meta, badge);
+    content.append(header);
 
     if (item.status === 'NO_RESULTS') {
       const notice = document.createElement('div');
       notice.className = 'assistant-empty-notice';
-      const message = document.createElement('p');
+      const p = document.createElement('p');
       DomSanitizer.setText(
-        message,
-        item.suggestedSolution || 'No se encontraron artículos verificados con suficiente similitud para este caso.'
+        p,
+        item.suggestedSolution || 'No se encontraron artículos verificados con suficiente similitud en la base de datos.'
       );
-      notice.append(message);
-      card.append(notice);
+      notice.append(p);
+      content.append(notice);
     } else {
-      const solutionBlock = document.createElement('div');
-      solutionBlock.className = 'assistant-solution';
       const solHeading = document.createElement('h4');
-      DomSanitizer.setText(solHeading, 'Solución sugerida');
+      DomSanitizer.setText(solHeading, 'Solución recomendada');
       const solBody = document.createElement('p');
-      DomSanitizer.setText(solBody, item.suggestedSolution || 'Sin resumen disponible.');
-      solutionBlock.append(solHeading, solBody);
-      card.append(solutionBlock);
+      DomSanitizer.setText(solBody, item.suggestedSolution);
+      content.append(solHeading, solBody);
 
       if (item.recommendedSteps.length) {
         const stepsHeading = document.createElement('h4');
-        DomSanitizer.setText(stepsHeading, 'Pasos recomendados');
-        const list = document.createElement('ol');
-        list.className = 'assistant-steps';
+        DomSanitizer.setText(stepsHeading, 'Pasos para resolverlo');
+        const ol = document.createElement('ol');
+        ol.className = 'assistant-steps';
         for (const step of item.recommendedSteps) {
           const li = document.createElement('li');
           DomSanitizer.setText(li, step);
-          list.append(li);
+          ol.append(li);
         }
-        card.append(stepsHeading, list);
+        content.append(stepsHeading, ol);
       }
 
       if (item.sources.length) {
+        this.#lastSources = item.sources;
+        this.#lastArticleId = item.sources[0]?.articleId ?? this.#lastArticleId;
+
         const sourcesHeading = document.createElement('h4');
-        DomSanitizer.setText(sourcesHeading, 'Fuentes verificadas citadas');
+        DomSanitizer.setText(sourcesHeading, 'Artículos encontrados en base de datos');
         const sourceList = document.createElement('ul');
         sourceList.className = 'source-list';
-        for (const source of item.sources) {
+
+        for (const src of item.sources) {
           const li = document.createElement('li');
-          li.className = 'source-item';
-          const sourceTitle = document.createElement('strong');
-          DomSanitizer.setText(sourceTitle, source.title || `Artículo #${source.articleId ?? ''}`);
-          const sourceMeta = document.createElement('span');
-          sourceMeta.className = 'muted';
-          const similarityPct = `${Math.round(source.similarityScore * 100)}% similitud`;
-          const catText = source.categoryName || source.categoryCode;
-          DomSanitizer.setText(sourceMeta, [catText, similarityPct].filter(Boolean).join(' · '));
-          li.append(sourceTitle, sourceMeta);
+          li.className = 'source-item source-item--interactive';
+
+          const info = document.createElement('div');
+          const title = document.createElement('strong');
+          DomSanitizer.setText(title, src.title || `Artículo #${src.articleId}`);
+          const srcMeta = document.createElement('p');
+          srcMeta.className = 'muted';
+          DomSanitizer.setText(
+            srcMeta,
+            [
+              src.articleId ? `ID #${src.articleId}` : '',
+              src.categoryName || src.categoryCode,
+              `${Math.round(src.similarityScore * 100)}% similitud`
+            ].filter(Boolean).join(' · ')
+          );
+          info.append(title, srcMeta);
+
+          li.append(info);
+          if (src.articleId) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'button button--quiet';
+            DomSanitizer.setText(btn, 'Ver ficha técnica');
+            btn.addEventListener('click', () => this.#openTechSheetModal(src.articleId));
+            li.append(btn);
+          }
           sourceList.append(li);
         }
-        card.append(sourcesHeading, sourceList);
+        content.append(sourcesHeading, sourceList);
+
+        if (this.#lastArticleId) {
+          const cmdHint = document.createElement('p');
+          cmdHint.className = 'muted chat-bubble__hint';
+          DomSanitizer.setText(
+            cmdHint,
+            `Escribe /ficha para ver aquí la ficha técnica completa del artículo #${this.#lastArticleId}, o /ficha <id>.`
+          );
+          content.append(cmdHint);
+        }
       }
     }
 
     if (item.responseId) {
-      const ratingRoot = document.createElement('div');
-      new RatingStarsComponent(ratingRoot, {
+      const ratingHost = document.createElement('div');
+      new RatingStarsComponent(ratingHost, {
         responseId: item.responseId,
         existingRating: item.rating,
         onSubmit: async ({ responseId, score, comment }) => {
           const saved = await this.#aiService.submitRating(responseId, { score, comment });
           this.#toast.show('Calificación registrada correctamente.');
-          if (this.#selectedIncidentId) {
-            globalThis.setTimeout(() => this.#loadHistory(this.#selectedIncidentId), 0);
-          }
           return saved;
         }
       }).render();
-      card.append(ratingRoot);
+      content.append(ratingHost);
     }
 
-    return card;
+    this.#scrollToBottom();
   }
 
-  #formatDateTime(value) {
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) {
-      return String(value);
+  #setSendingState(sending) {
+    this.#isSending = sending;
+    const sendBtn = this.root.querySelector('#chat-send-btn');
+    const input = this.root.querySelector('#chat-input');
+    if (sendBtn) {
+      sendBtn.disabled = sending;
+      DomSanitizer.setText(sendBtn, sending ? 'Procesando…' : 'Enviar');
     }
-    return new Intl.DateTimeFormat('es', { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+    if (input) {
+      input.disabled = sending;
+    }
+  }
+
+  #scrollToBottom() {
+    const container = this.root.querySelector('#chat-messages');
+    if (container) {
+      container.scrollTop = container.scrollHeight;
+    }
   }
 }
 

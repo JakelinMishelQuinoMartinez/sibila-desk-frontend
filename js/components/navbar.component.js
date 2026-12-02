@@ -8,7 +8,7 @@ const NAV_LINKS = [
   { href: '/pages/dashboard.html', label: 'Dashboard', tiOnly: true },
   { href: '/pages/incidents.html', label: 'Incidentes', tiOnly: false },
   { href: '/pages/knowledge.html', label: 'Conocimiento', tiOnly: false },
-  { href: '/pages/assistant.html', label: 'Asistente IA', tiOnly: true }
+  { href: '/pages/assistant.html', label: 'Asistente IA', tiOnly: false }
 ];
 
 export class NavbarComponent extends BaseComponent {

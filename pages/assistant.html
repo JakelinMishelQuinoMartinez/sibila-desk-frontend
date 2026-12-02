@@ -3,88 +3,142 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Asistente IA RAG conectado a la base de conocimiento verificada de Sibila Desk.">
-    <title>Sibila Desk | Asistente IA</title>
+    <meta name="description" content="Chat directo con Sibila, asistente IA RAG conectado a la base de conocimiento verificada de Sibila Desk.">
+    <title>Sibila Desk | Chat Sibila IA</title>
     <link rel="stylesheet" href="/css/tokens.css">
     <link rel="stylesheet" href="/css/base.css">
     <link rel="stylesheet" href="/css/components.css">
     <link rel="stylesheet" href="/css/pages.css">
     <script type="module" src="/js/pages/assistant.page.js"></script>
   </head>
-  <body>
+  <body class="chat-body">
     <div data-navbar></div>
-    <main class="assistant-content">
-      <header class="incidents-heading">
-        <div>
-          <p class="eyebrow">Inteligencia aplicada (RAG)</p>
-          <h1>Asistente IA de soporte TI</h1>
-          <p class="muted">
-            Consulta soluciones fundamentadas únicamente en artículos verificados y califica la utilidad de cada respuesta.
-          </p>
-        </div>
-      </header>
 
-      <section class="incident-panel" data-assistant-restricted hidden aria-live="polite">
-        <h2>Acceso reservado al equipo de soporte TI</h2>
-        <p class="muted">
-          Tu rol actual no tiene permisos para ejecutar consultas en el Asistente IA RAG. Puedes registrar o revisar tus incidentes desde la vista de Incidentes y consultar artículos públicos en Conocimiento.
-        </p>
-        <div class="knowledge-actions">
-          <a class="button button--primary" href="/pages/incidents.html">Ir a Incidentes</a>
-          <a class="button button--quiet" href="/pages/knowledge.html">Ver Conocimiento</a>
+    <main class="chat-shell" aria-label="Chat de asistencia técnica Sibila">
+      <section class="chat-toolbar" aria-label="Controles del asistente">
+        <div class="chat-identity">
+          <span class="chat-avatar" aria-hidden="true">SB</span>
+          <div>
+            <h1 class="chat-identity__title">Sibila — Asistente IA RAG</h1>
+            <p class="muted chat-identity__subtitle" data-chat-mode>
+              Conectando con la base de conocimiento verificada…
+            </p>
+          </div>
         </div>
-      </section>
 
-      <section class="incident-panel" data-assistant-workspace hidden aria-labelledby="assistant-query-heading">
-        <h2 id="assistant-query-heading">Nueva consulta RAG para un incidente</h2>
-        <form id="assistant-form" class="incident-form">
-          <label class="incident-field incident-field--wide" for="assistant-incident">
-            Incidente asociado
-            <select id="assistant-incident" name="incidentId" required>
+        <div class="chat-toolbar__controls">
+          <label class="chat-incident-picker" data-incident-picker hidden for="assistant-incident">
+            <span>Incidente activo</span>
+            <select id="assistant-incident" name="incidentId">
               <option value="">Cargando incidentes…</option>
             </select>
           </label>
-          <label class="incident-field incident-field--wide" for="assistant-title">
-            Título o resumen (opcional)
-            <input id="assistant-title" name="title" maxlength="180" autocomplete="off">
-          </label>
-          <label class="incident-field incident-field--wide" for="assistant-description">
-            Descripción técnica del problema
-            <textarea
-              id="assistant-description"
-              name="description"
-              required
-              rows="4"
-              maxlength="4000"
-              placeholder="Describe el error, código exacto o síntoma observado…"
-            ></textarea>
-          </label>
-          <div class="incident-field incident-field--action">
-            <button class="button button--primary" type="submit" data-assistant-submit>
-              Consultar Asistente IA
-            </button>
-          </div>
-        </form>
-        <p class="form-error" data-assistant-error role="alert"></p>
-      </section>
 
-      <section class="incident-panel" data-assistant-latest-section hidden aria-labelledby="latest-response-heading">
-        <h2 id="latest-response-heading">Última respuesta generada</h2>
-        <div data-assistant-latest aria-live="polite"></div>
-      </section>
-
-      <section class="incident-panel" data-assistant-history-section hidden aria-labelledby="history-heading">
-        <div class="section-heading">
-          <div>
-            <h2 id="history-heading">Historial de consultas del incidente</h2>
-            <p class="muted" data-history-count aria-live="polite"></p>
-          </div>
-        </div>
-        <p class="form-error" data-history-error role="alert"></p>
-        <div class="assistant-history" data-assistant-history aria-live="polite">
-          <p class="muted">Selecciona un incidente para ver su historial de consultas RAG.</p>
+          <details class="settings-menu" data-chat-menu>
+            <summary class="menu-toggle" aria-label="Abrir opciones del chat" title="Opciones del chat">
+              <span></span>
+              <span></span>
+              <span></span>
+            </summary>
+            <div class="menu-dropdown">
+              <button class="button button--quiet" type="button" data-open-prompt>
+                System Prompt
+              </button>
+              <button class="button button--quiet" type="button" data-open-help>
+                Ayuda y comandos
+              </button>
+              <button class="button button--quiet" type="button" data-load-history hidden>
+                Historial del incidente
+              </button>
+              <button class="button button--quiet" type="button" data-clear-chat>
+                Borrar conversación
+              </button>
+            </div>
+          </details>
         </div>
       </section>
+
+      <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+
+      <section class="chat-quickbar" aria-label="Comandos y consultas rápidas">
+        <button class="chat-chip" type="button" data-quick-command="/ficha">/ficha</button>
+        <button class="chat-chip" type="button" data-quick-command="/prompt">/prompt</button>
+        <button class="chat-chip" type="button" data-quick-command="/ayuda">/ayuda</button>
+        <button class="chat-chip" type="button" data-quick-query="Error de activación de Office 0xC004F074">
+          Error Office 0xC004F074
+        </button>
+        <button class="chat-chip" type="button" data-quick-query="Sin resolución DNS interna al conectar la VPN corporativa">
+          Fallo DNS en VPN
+        </button>
+      </section>
+
+      <form id="chat-composer" class="chat-composer" autocomplete="off">
+        <label class="sr-only" for="chat-input">Mensaje para Sibila</label>
+        <textarea
+          id="chat-input"
+          name="prompt"
+          rows="1"
+          maxlength="4000"
+          placeholder="Describe tu problema o escribe /ficha, /buscar o /ayuda y presiona Enter…"
+          required
+        ></textarea>
+        <div class="chat-composer__actions">
+          <button id="chat-send-btn" class="button button--primary" type="submit">
+            Enviar
+          </button>
+        </div>
+      </form>
     </main>
+
+    <dialog id="tech-sheet-modal" class="app-modal app-modal--wide" aria-labelledby="tech-sheet-modal-title">
+      <div class="app-modal__header">
+        <h2 id="tech-sheet-modal-title">Ficha técnica de solución</h2>
+        <button class="modal-close" type="button" data-close-modal="tech-sheet-modal" aria-label="Cerrar ficha técnica">
+          Cerrar
+        </button>
+      </div>
+      <div class="app-modal__body" data-tech-sheet-root></div>
+      <div class="app-modal__footer">
+        <button class="button button--quiet" type="button" data-insert-sheet>
+          Insertar en el chat
+        </button>
+        <button class="button button--primary" type="button" data-close-modal="tech-sheet-modal">
+          Cerrar
+        </button>
+      </div>
+    </dialog>
+
+    <dialog id="prompt-modal" class="app-modal app-modal--wide" aria-labelledby="prompt-modal-title">
+      <div class="app-modal__header">
+        <h2 id="prompt-modal-title">System Prompt oficial y parámetros RAG</h2>
+        <button class="modal-close" type="button" data-close-modal="prompt-modal" aria-label="Cerrar System Prompt">
+          Cerrar
+        </button>
+      </div>
+      <div class="app-modal__body">
+        <div class="prompt-params" data-prompt-params></div>
+        <pre class="prompt-preview" data-prompt-text></pre>
+      </div>
+      <div class="app-modal__footer">
+        <button class="button button--primary" type="button" data-close-modal="prompt-modal">
+          Entendido
+        </button>
+      </div>
+    </dialog>
+
+    <dialog id="help-modal" class="app-modal" aria-labelledby="help-modal-title">
+      <div class="app-modal__header">
+        <h2 id="help-modal-title">Ayuda y comandos de Sibila</h2>
+        <button class="modal-close" type="button" data-close-modal="help-modal" aria-label="Cerrar ayuda">
+          Cerrar
+        </button>
+      </div>
+      <div class="app-modal__body" data-help-list></div>
+      <div class="app-modal__footer">
+        <button class="button button--primary" type="button" data-close-modal="help-modal">
+          Cerrar
+        </button>
+      </div>
+    </dialog>
   </body>
 </html>
