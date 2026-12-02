@@ -10,7 +10,8 @@ export class AnalyticsDto {
     const resolution = this.kpis.resolutionRate ?? {};
     const average = this.kpis.avgResolutionTime ?? {};
     const topCategory = this.kpis.topCategory;
-    return [
+    const aiMetrics = this.summary?.aiMetrics ?? this.kpis?.aiMetrics ?? null;
+    const items = [
       { label: 'Incidentes', value: period.totalIncidents },
       { label: 'Abiertos', value: period.openIncidents },
       { label: 'Resueltos', value: period.resolvedIncidents },
@@ -18,6 +19,16 @@ export class AnalyticsDto {
       { label: 'Tiempo medio de resolución', value: average.overallAvgHours, suffix: ' h' },
       { label: 'Categoría más recurrente', value: topCategory?.categoryName ?? '—' }
     ];
+    if (aiMetrics) {
+      items.push({ label: 'Consultas IA', value: aiMetrics.totalAiQueries ?? 0 });
+      const rating = Number(aiMetrics.avgAiRating ?? 0);
+      items.push({
+        label: 'Calificación IA',
+        value: rating > 0 ? rating : '—',
+        suffix: rating > 0 ? ' / 5' : ''
+      });
+    }
+    return items;
   }
 
   get series() {

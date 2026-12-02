@@ -308,3 +308,141 @@
     flex-direction: column;
   }
 }
+
+.home-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+  margin-top: 1.75rem;
+}
+
+.home-card {
+  display: grid;
+  align-content: space-between;
+  gap: 0.85rem;
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.home-card h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.home-card p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.home-card .button {
+  justify-self: start;
+  text-decoration: none;
+}
+
+.incident-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.incident-card__assist-link {
+  text-decoration: none;
+}
+
+.knowledge-content,
+.assistant-content {
+  display: grid;
+  width: min(100% - 2rem, 76rem);
+  gap: 1.25rem;
+  margin: 2rem auto 4rem;
+}
+
+.knowledge-list,
+.assistant-history {
+  display: grid;
+  gap: 0.85rem;
+  padding-top: 1rem;
+}
+
+.knowledge-card,
+.assistant-response {
+  display: grid;
+  gap: 0.65rem;
+  padding: 1.1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.8rem;
+  background: var(--color-bg);
+}
+
+.assistant-response--latest {
+  border-color: var(--color-primary);
+}
+
+.knowledge-card__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.knowledge-card__heading h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.knowledge-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.knowledge-card__section {
+  font-size: 0.9rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.knowledge-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-top: 0.25rem;
+}
+
+.assistant-response h4 {
+  margin: 0.35rem 0 0.25rem;
+  font-size: 0.875rem;
+}
+
+.assistant-question,
+.assistant-solution p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.assistant-steps {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+}
+
+.assistant-empty-notice {
+  padding: 0.85rem;
+  border: 1px dashed var(--color-border);
+  border-radius: 0.6rem;
+  background: var(--color-surface);
+}
+
+.assistant-empty-notice p {
+  margin: 0;
+}

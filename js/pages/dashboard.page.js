@@ -8,10 +8,12 @@ import { AuthService } from '../services/auth.service.js';
 import { AnalyticsService } from '../services/analytics.service.js';
 import { CatalogService } from '../services/catalog.service.js';
 import { AnalyticsDto } from '../dtos/analytics.dto.js';
+import { authStore } from '../store/auth.store.js';
 import { LineChart } from '../strategies/lineChart.js';
 import { BarChart } from '../strategies/barChart.js';
 import { DonutChart } from '../strategies/donutChart.js';
 
+const TI_ROLES = new Set(['ADMIN', 'SUPPORT_LEAD', 'SUPPORT_TECH']);
 const listFrom = (payload, key) => Array.isArray(payload) ? payload
   : payload?.[key] ?? payload?.data?.[key] ?? (Array.isArray(payload?.data) ? payload.data : []);
 const optionId = (item) => item.id ?? item.categoryId ?? item.category_id ?? item.priorityId ?? item.priority_id;
@@ -26,15 +28,31 @@ class DashboardPage extends BasePage {
 
   mount() {
     if (!AuthGuard.requireSession()) return;
-    new ThemeManager().init();
+    const roleCode = authStore.roleCode;
     new NavbarComponent(this.root.querySelector('[data-navbar]'), {
+      roleCode,
       onLogout: () => {
         new AuthService(apiClient).logout();
         globalThis.location.assign('/index.html');
       }
     }).render();
-    this.root.querySelector('#dashboard-filters').addEventListener('submit', (event) => this.#filter(event));
-    this.root.querySelector('#dashboard-filters').addEventListener('reset', () => {
+    new ThemeManager().init();
+
+    const filterForm = this.root.querySelector('#dashboard-filters');
+    if (roleCode && !TI_ROLES.has(roleCode)) {
+      if (filterForm) {
+        filterForm.hidden = true;
+      }
+      DomSanitizer.setText(
+        this.root.querySelector('[data-dashboard-error]'),
+        'El dashboard analítico está disponible únicamente para el equipo de soporte TI.'
+      );
+      DomSanitizer.setText(this.root.querySelector('[data-updated]'), 'Acceso restringido');
+      return;
+    }
+
+    filterForm.addEventListener('submit', (event) => this.#filter(event));
+    filterForm.addEventListener('reset', () => {
       globalThis.setTimeout(() => this.#load(), 0);
     });
     this.#initialize();
@@ -46,7 +64,7 @@ class DashboardPage extends BasePage {
         this.catalogs.getCategories(), this.catalogs.getPriorities()
       ]);
       this.#fillSelect('categoryId', listFrom(categories, 'categories'));
-      this.#fillSelect('priorityId', listFrom(priorities, 'priorities'));
+      this.#fillSelect('priorityId', listFrom(priorities, 'priorityLevels'));
     } catch (cause) {
       DomSanitizer.setText(
         this.root.querySelector('[data-catalog-error]'),
