@@ -45,6 +45,17 @@
         <button class="button button--primary" type="submit">Entrar</button>
       </form>
 
+      <details class="demo-accounts">
+        <summary>Cuentas demo por rol (acceso rápido)</summary>
+        <p class="demo-accounts__hint">Selecciona un rol para autocompletar credenciales de prueba y validar permisos RBAC.</p>
+        <div class="demo-accounts__grid">
+          <button type="button" class="button button--quiet" data-demo-role="ADMIN">Admin</button>
+          <button type="button" class="button button--quiet" data-demo-role="SUPPORT_LEAD">Líder de soporte</button>
+          <button type="button" class="button button--quiet" data-demo-role="SUPPORT_TECH">Técnico</button>
+          <button type="button" class="button button--quiet" data-demo-role="REQUESTER">Solicitante</button>
+        </div>
+      </details>
+
       <div class="login-footer">
         <span>Interfaz segura para soporte técnico</span>
         <button

@@ -2,7 +2,7 @@
 
 > **Proyecto:** Sibila Desk — Plataforma de Gestión de Incidentes TI, Analítica SQL Real y Asistencia Técnica RAG  
 > **Repositorio:** `sibila-desk-frontend`  
-> **Versión SemVer:** `0.1.0-alpha` *(actualizar en cada hito acordado por el equipo)*  
+> **Versión SemVer:** `1.0.0-rc.1` *(pre-release previo a auditoría intensiva)*  
 > **Responsables:** Dev 2 y Dev 3 (con alineación multi-repositorio asistida)  
 > **Última actualización:** `2026-12-01`
 
@@ -24,8 +24,8 @@ la revisión por pares y la aceptación final de release.
 
 | Herramienta | Apoyo recibido | Etapa | Trabajo que sigue a cargo del equipo |
 |---|---|---|---|
-| Copilot | Revisión de documentos y metadatos; apoyo de implementación en frontend para US-07, US-08 y US-09; corrección de invocación HTTP y validación de gráficos | Inicialización, US-07, US-08 y US-09 | Revisar y aceptar integración continua |
-| Antigravity (ROCAV-L) | Implementación POO completa de US-14, corrección de `CatalogService` (`GET /catalogs`), orden de `ThemeManager` / `NavbarComponent`, unión a `sibila-net` y pruebas unitarias/E2E multi-repositorio | US-14 y alineación integral de los 3 repositorios | Aprobar Pull Request hacia `develop` y etiquetar `v1.0.0` |
+| Copilot | Revisión de documentos y metadatos; apoyo de implementación en frontend para US-07, US-08 y US-09; corrección de invocación HTTP y validación de gráficos | Inicialización, US-07, US-08 y US-09 | Revisión de integración continua |
+| Antigravity (ROCAV-L) | Implementación POO completa de US-14, corrección de `CatalogService` (`GET /catalogs`), orden de `ThemeManager` / `NavbarComponent`, unión a `sibila-net`, acceso rápido de 4 cuentas demo por rol, documentación cruzada y pruebas unitarias/E2E multi-repositorio | US-14 y release `v1.0.0-rc.1` | Auditoría intensiva final y promoción a `v1.0.0` |
 
 ---
 
@@ -37,7 +37,7 @@ la revisión por pares y la aceptación final de release.
 | US-07 — Base del frontend | `v0.1.0-alpha` | Revisión de servidor estático, rutas permitidas, CSP, Docker y corrección de `fetch` | `node --check`, `tests/api-client.test.js` y verificación HTTP de rutas/cabeceras. |
 | US-08 — Gestión de incidentes | `v0.1.0-alpha` | Creación/filtros de incidentes y corrección posterior de `CatalogService` + enlace hacia Asistente IA | Validado contra `GET /api/v1/catalogs` y `GET/POST /api/v1/incidents` reales. |
 | US-09 — Dashboard analítico | `v0.1.0-alpha` | Gráficos SVG nativos, métricas de IA y corrección de orden de tema/navbar | Validado contra `/api/v1/analytics/summary` y `/trend` y pruebas de estrategia SVG. |
-| US-14 — Conocimiento y Asistente IA | `v0.1.0-alpha` (objetivo `v1.0.0`) | Implementación completa de vistas, DTOs, servicios, `RatingStarsComponent`, `/runtime-config.js` y unión a `sibila-net` | `npm test`, `node --check`, reconstrucción Docker en `sibila-net` y verificación E2E sincronizada de los 3 repositorios. |
+| US-14 — Conocimiento y Asistente IA | `v1.0.0-rc.1` *(candidato a `v1.0.0` tras auditoría)* | Implementación completa de vistas, DTOs, servicios, `RatingStarsComponent`, `/runtime-config.js`, selector de 4 cuentas demo por rol y unión a `sibila-net` | `npm test`, `node --check`, auditoría estática, reconstrucción Docker en `sibila-net` y verificación E2E sincronizada de los 3 repositorios. |
 
 ---
 

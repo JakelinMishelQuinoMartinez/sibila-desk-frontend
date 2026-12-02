@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import test from 'node:test';
 import { ApiClient } from '../js/clients/api.client.js';
 import { AuthStore } from '../js/store/auth.store.js';
@@ -211,4 +213,17 @@ test('ArticleService and AiAssistantService target expected backend endpoints an
   assert.equal(requests[4].method, 'POST');
   assert.equal(requests[4].url, 'http://localhost:3000/api/v1/ai-responses/9/rating');
   assert.deepEqual(requests[4].body, { score: 4, comment: 'Claro' });
+});
+
+test('Login pages expose demo quick-access buttons for all 4 RBAC roles', () => {
+  const expectedRoles = ['ADMIN', 'SUPPORT_LEAD', 'SUPPORT_TECH', 'REQUESTER'];
+  for (const relativePath of ['index.html', 'pages/login.html']) {
+    const html = readFileSync(resolve(process.cwd(), relativePath), 'utf8');
+    for (const role of expectedRoles) {
+      assert.ok(
+        html.includes(`data-demo-role="${role}"`),
+        `${relativePath} debe incluir botón demo para el rol ${role}`
+      );
+    }
+  }
 });
