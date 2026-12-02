@@ -66,6 +66,7 @@ const routes = new Map([
     'js/core/theme.manager.js',
     'js/core/sibilaPrompt.config.js',
     'js/core/chatCommand.parser.js',
+    'js/core/knowledgeSearch.matcher.js',
     'js/clients/api.client.js',
     'js/store/auth.store.js',
     'js/dtos/auth.dto.js',

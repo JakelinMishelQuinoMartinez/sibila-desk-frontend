@@ -27,6 +27,7 @@ test('Full static server integration enforces whitelist, security headers and HT
       '/pages/knowledge.html',
       '/pages/assistant.html',
       '/js/core/chatCommand.parser.js',
+      '/js/core/knowledgeSearch.matcher.js',
       '/js/core/sibilaPrompt.config.js',
       '/js/components/techSheet.component.js',
       '/js/components/ratingStars.component.js',

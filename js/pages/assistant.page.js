@@ -402,8 +402,17 @@ class AssistantPage extends BasePage {
         description: questionText,
         categoryCode
       });
+      let fallbackArticles = [];
+      if (response.status === 'NO_RESULTS') {
+        try {
+          const lexical = await this.#articleService.searchNaturalLanguage(questionText, { limit: 3 });
+          fallbackArticles = lexical.items;
+        } catch {
+          fallbackArticles = [];
+        }
+      }
       pendingBubble.remove();
-      this.#appendRagResponseBubble(response, { rawText, hasErrorIntent });
+      this.#appendRagResponseBubble(response, { rawText, hasErrorIntent, fallbackArticles });
     } catch (cause) {
       pendingBubble.remove();
       this.#appendErrorBubble(
@@ -421,7 +430,7 @@ class AssistantPage extends BasePage {
     const pendingBubble = this.#appendLoadingBubble(`Buscando "${searchText}" en la base de conocimiento verificada…`);
 
     try {
-      const result = await this.#articleService.getArticles({ search: searchText, limit: 5 });
+      const result = await this.#articleService.searchNaturalLanguage(searchText, { limit: 5 });
       pendingBubble.remove();
       this.#appendSearchResultsBubble(searchText, result.items, { rawText, hasErrorIntent });
     } catch (cause) {
@@ -467,7 +476,7 @@ class AssistantPage extends BasePage {
       this.#setSendingState(true);
       const pendingBubble = this.#appendLoadingBubble(`Buscando ficha técnica relacionada con "${searchTerm}"…`);
       try {
-        const result = await this.#articleService.getArticles({ search: searchTerm, limit: 3 });
+        const result = await this.#articleService.searchNaturalLanguage(searchTerm, { limit: 3 });
         pendingBubble.remove();
         if (!result.items.length) {
           this.#appendSearchResultsBubble(searchTerm, [], { hasErrorIntent: true, rawText });
@@ -774,7 +783,7 @@ class AssistantPage extends BasePage {
     this.#scrollToBottom();
   }
 
-  #appendRagResponseBubble(item, { rawText = item.question, hasErrorIntent = false } = {}) {
+  #appendRagResponseBubble(item, { rawText = item.question, hasErrorIntent = false, fallbackArticles = [] } = {}) {
     const { content } = this.#createMessageContainer('assistant');
 
     const header = document.createElement('div');
@@ -805,6 +814,42 @@ class AssistantPage extends BasePage {
       );
       notice.append(p);
       content.append(notice);
+
+      if (fallbackArticles.length) {
+        this.#lastArticleId = fallbackArticles[0].id;
+        this.#lastSources = fallbackArticles.map((art) => ({ articleId: art.id, title: art.title }));
+
+        const relHeading = document.createElement('h4');
+        DomSanitizer.setText(relHeading, 'Artículos verificados relacionados por palabra clave');
+        const relList = document.createElement('ul');
+        relList.className = 'source-list';
+        for (const art of fallbackArticles) {
+          const li = document.createElement('li');
+          li.className = 'source-item source-item--interactive';
+          const info = document.createElement('div');
+          const artTitle = document.createElement('strong');
+          DomSanitizer.setText(artTitle, `#${art.id} — ${art.title}`);
+          const artPreview = document.createElement('p');
+          artPreview.className = 'muted';
+          DomSanitizer.setText(artPreview, art.solution);
+          info.append(artTitle, artPreview);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'button button--quiet';
+          DomSanitizer.setText(btn, 'Ver ficha técnica');
+          btn.addEventListener('click', () => this.#openTechSheetModal(art.id));
+          li.append(info, btn);
+          relList.append(li);
+        }
+        const cmdHint = document.createElement('p');
+        cmdHint.className = 'muted chat-bubble__hint';
+        DomSanitizer.setText(
+          cmdHint,
+          `Escribe /ficha para abrir aquí la ficha del artículo #${fallbackArticles[0].id}, o /ficha <id>.`
+        );
+        content.append(relHeading, relList, cmdHint);
+      }
+
       this.#appendIncidentCta(content, rawText);
     } else {
       const solHeading = document.createElement('h4');

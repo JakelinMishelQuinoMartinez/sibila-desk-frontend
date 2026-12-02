@@ -1,4 +1,5 @@
 import { BaseService } from '../core/base.service.js';
+import { KnowledgeSearchMatcher } from '../core/knowledgeSearch.matcher.js';
 import {
   ArticleResponseDto,
   CreateArticleDto,
@@ -33,6 +34,19 @@ export class ArticleService extends BaseService {
       page: Number(data.page ?? filters.page ?? 1),
       limit: Number(data.limit ?? filters.limit ?? 20),
       totalPages: Number(data.totalPages ?? 1)
+    };
+  }
+
+  async searchNaturalLanguage(rawQuery, { limit = 5 } = {}) {
+    const clean = String(rawQuery ?? '').trim();
+    if (!clean) {
+      return { items: [], total: 0 };
+    }
+    const { items } = await this.getArticles({ limit: 100 });
+    const ranked = KnowledgeSearchMatcher.rank(items, clean, { limit });
+    return {
+      items: ranked,
+      total: ranked.length
     };
   }
 

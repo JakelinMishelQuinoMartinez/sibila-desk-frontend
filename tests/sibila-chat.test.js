@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ChatCommandParser } from '../js/core/chatCommand.parser.js';
+import { KnowledgeSearchMatcher } from '../js/core/knowledgeSearch.matcher.js';
 import {
   SIBILA_COMMANDS,
   SIBILA_IDENTITY,
@@ -132,4 +133,57 @@ test('TechSheetComponent renders all four article technical sections without inn
     if (prevDoc === undefined) delete globalThis.document;
     else globalThis.document = prevDoc;
   }
+});
+
+test('KnowledgeSearchMatcher resolves natural Spanish queries with typos and ES/EN synonyms', () => {
+  const articles = [
+    {
+      id: 1,
+      title: 'Office Suite Activation Error 0xC004F074 on Corporate Laptops',
+      categoryName: 'Software',
+      problem: 'Desktop productivity suite fails KMS volume license activation',
+      symptoms: 'Error code 0xC004F074 in Word and Excel',
+      cause: 'Client cannot reach kms.corp.local:1688',
+      solution: 'Verify VPN and run ospp.vbs /act'
+    },
+    {
+      id: 8,
+      title: 'Network Multifunction Printer Spooler Jamming on Large Jobs',
+      categoryName: 'Hardware',
+      problem: 'Shared floor printer freezes on PDF print jobs',
+      symptoms: 'Print queue shows Printing forever',
+      cause: 'PostScript driver exceeding printer RAM',
+      solution: 'Switch to PCL6 Universal Driver'
+    },
+    {
+      id: 12,
+      title: 'Corporate Wi-Fi 802.1X Authentication Drops Every 30 Minutes',
+      categoryName: 'Connectivity',
+      problem: 'Laptops on Corp-Secure SSID lose connection repeatedly',
+      symptoms: 'Frequent Wi-Fi disconnects, EAP-TLS timeout in WLAN logs',
+      cause: 'Expired machine certificate or roaming threshold',
+      solution: 'Renew certificate via gpupdate /force'
+    },
+    {
+      id: 22,
+      title: 'MFA Authenticator Push Notifications Not Arriving on Mobile',
+      categoryName: 'IT Services',
+      problem: 'Login waits for MFA approval prompt that never appears',
+      symptoms: 'MFA challenge times out; TOTP 6-digit code works',
+      cause: 'Battery optimization killing push background service',
+      solution: 'Disable battery optimization for Authenticator app'
+    }
+  ];
+
+  const wifiResults = KnowledgeSearchMatcher.rank(articles, 'Buscame un error relacionafo a el wifi');
+  assert.equal(wifiResults[0]?.id, 12);
+
+  const printerResults = KnowledgeSearchMatcher.rank(articles, 'mi impresora se traba al imprimir');
+  assert.equal(printerResults[0]?.id, 8);
+
+  const mfaResults = KnowledgeSearchMatcher.rank(articles, 'no me llega el codigo del autenticador al celular');
+  assert.equal(mfaResults[0]?.id, 22);
+
+  const offDomainResults = KnowledgeSearchMatcher.rank(articles, 'dame una receta de paella valenciana');
+  assert.deepEqual(offDomainResults, []);
 });
