@@ -37,24 +37,61 @@ const collectText = (node) => {
   return own + nested;
 };
 
-test('ChatCommandParser distinguishes slash commands from natural technical queries', () => {
+test('ChatCommandParser parses standalone and inline slash commands inside natural text', () => {
   assert.deepEqual(ChatCommandParser.parse('   '), { type: 'empty' });
-  assert.deepEqual(ChatCommandParser.parse('/ficha'), { type: 'sheet', articleId: null });
-  assert.deepEqual(ChatCommandParser.parse('/ficha 12'), { type: 'sheet', articleId: 12 });
-  assert.equal(ChatCommandParser.parse('/ficha abc').type, 'invalid_command');
-  assert.deepEqual(ChatCommandParser.parse('/buscar VPN corporativa'), {
+  assert.deepEqual(ChatCommandParser.parse('/ficha'), {
+    type: 'sheet',
+    articleId: null,
+    searchTerm: ''
+  });
+  assert.deepEqual(ChatCommandParser.parse('/ficha 12'), {
+    type: 'sheet',
+    articleId: 12,
+    searchTerm: ''
+  });
+  assert.deepEqual(ChatCommandParser.parse('muestrame la /ficha 5 por favor'), {
+    type: 'sheet',
+    articleId: 5,
+    searchTerm: ''
+  });
+  assert.deepEqual(ChatCommandParser.parse('quiero ver /ficha de error Office 0xC004F074'), {
+    type: 'sheet',
+    articleId: null,
+    searchTerm: 'error Office 0xC004F074'
+  });
+  assert.equal(ChatCommandParser.parse('/ficha 0').type, 'invalid_command');
+  assert.equal(ChatCommandParser.parse('/ficha abc').type, 'sheet');
+  assert.deepEqual(ChatCommandParser.parse('por favor /buscar VPN corporativa'), {
     type: 'search',
     query: 'VPN corporativa'
   });
   assert.equal(ChatCommandParser.parse('/buscar').type, 'invalid_command');
-  assert.deepEqual(ChatCommandParser.parse('/prompt'), { type: 'prompt' });
+  assert.deepEqual(ChatCommandParser.parse('puedes mostrar el /prompt oficial'), { type: 'prompt' });
   assert.deepEqual(ChatCommandParser.parse('/limpiar'), { type: 'clear' });
-  assert.deepEqual(ChatCommandParser.parse('/ayuda'), { type: 'help' });
+  assert.deepEqual(ChatCommandParser.parse('necesito /ayuda'), { type: 'help' });
   assert.equal(ChatCommandParser.parse('/desconocido').type, 'invalid_command');
   assert.deepEqual(ChatCommandParser.parse('Error Office 0xC004F074'), {
     type: 'query',
     text: 'Error Office 0xC004F074'
   });
+});
+
+test('ChatCommandParser detects error intent including typos and builds incident URL', () => {
+  assert.equal(ChatCommandParser.hasErrorIntent('tengo un erorr al abrir excel'), true);
+  assert.equal(ChatCommandParser.hasErrorIntent('Error 0xC004F074 en Office'), true);
+  assert.equal(ChatCommandParser.hasErrorIntent('la VPN no funciona desde hoy'), true);
+  assert.equal(ChatCommandParser.hasErrorIntent('hay una falla en red'), true);
+  assert.equal(ChatCommandParser.hasErrorIntent('hola buenas tardes'), false);
+  assert.equal(ChatCommandParser.hasErrorIntent('ver catalogo de categorias'), false);
+
+  const url = ChatCommandParser.buildIncidentRegistrationUrl({
+    title: 'Erorr en Office',
+    description: 'Codigo 0xC004F074 al iniciar sesion'
+  });
+  assert.match(url, /^\/pages\/incidents\.html\?/);
+  const parsed = new URL(`http://localhost${url}`);
+  assert.equal(parsed.searchParams.get('title'), 'Erorr en Office');
+  assert.equal(parsed.searchParams.get('description'), 'Codigo 0xC004F074 al iniciar sesion');
 });
 
 test('Sibila prompt config keeps greeting, grounding rules and slash command catalog', () => {
