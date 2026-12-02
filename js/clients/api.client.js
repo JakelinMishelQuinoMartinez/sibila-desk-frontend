@@ -17,7 +17,7 @@ export class ApiClient {
     if (body !== undefined) {
       requestHeaders.set('Content-Type', 'application/json');
     }
-    if (auth && this.store.token) {
+    if (auth && this.store?.token) {
       requestHeaders.set('Authorization', `Bearer ${this.store.token}`);
     }
     const response = await this.fetchImpl(`${this.baseUrl}${path}`, {
@@ -26,20 +26,28 @@ export class ApiClient {
       body: body === undefined ? undefined : JSON.stringify(body)
     });
     if (response.status === 401) {
-      this.store.clear();
+      this.store?.clear?.();
+      const pathname = globalThis.location?.pathname ?? '';
       if (
-        globalThis.location.pathname !== '/index.html' &&
-        globalThis.location.pathname !== '/'
+        globalThis.location?.assign &&
+        pathname !== '/index.html' &&
+        pathname !== '/' &&
+        pathname !== '/pages/login.html'
       ) {
         globalThis.location.assign('/index.html');
       }
-      throw new Error('Tu sesión expiró. Inicia sesión nuevamente.');
+      const unauthorizedError = new Error('Tu sesión expiró. Inicia sesión nuevamente.');
+      unauthorizedError.status = 401;
+      throw unauthorizedError;
     }
     const payload = response.status === 204
       ? null
       : await response.json().catch(() => null);
     if (!response.ok) {
-      throw new Error(payload?.message || `Error de API (${response.status})`);
+      const apiError = new Error(payload?.message || `Error de API (${response.status})`);
+      apiError.status = response.status;
+      apiError.payload = payload;
+      throw apiError;
     }
     return payload;
   }
@@ -50,6 +58,14 @@ export class ApiClient {
 
   post(path, body, options = {}) {
     return this.request(path, { ...options, method: 'POST', body });
+  }
+
+  put(path, body, options = {}) {
+    return this.request(path, { ...options, method: 'PUT', body });
+  }
+
+  patch(path, body, options = {}) {
+    return this.request(path, { ...options, method: 'PATCH', body });
   }
 }
 

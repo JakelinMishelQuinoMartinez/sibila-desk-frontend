@@ -86,3 +86,141 @@
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
 }
+
+.app-navbar {
+  flex-wrap: wrap;
+}
+
+.app-navbar nav {
+  flex-wrap: wrap;
+}
+
+.app-navbar nav a[aria-current="page"] {
+  color: var(--color-primary);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.3rem;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.badge--ok {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.badge--warn {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.badge--muted {
+  color: var(--color-muted);
+}
+
+.audit-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  padding-top: 0.35rem;
+  font-size: 0.875rem;
+}
+
+.source-list {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.source-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.6rem;
+  background: var(--color-surface);
+}
+
+.rating-box {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 0.35rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.rating-box__title {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.rating-box__readonly {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.rating-box__saved-comment {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.rating-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.rating-star {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.rating-stars--readonly .rating-star {
+  cursor: default;
+}
+
+.rating-star--active {
+  color: var(--color-primary);
+}
+
+.rating-comment {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.6rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  resize: vertical;
+}
+
+.rating-box__controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}

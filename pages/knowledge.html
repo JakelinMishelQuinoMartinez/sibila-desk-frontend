@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es" data-theme="ivory">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Base de conocimiento técnico verificada y sincronizada con Qdrant Cloud.">
+    <title>Sibila Desk | Base de Conocimiento</title>
+    <link rel="stylesheet" href="/css/tokens.css">
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <link rel="stylesheet" href="/css/pages.css">
+    <script type="module" src="/js/pages/knowledge.page.js"></script>
+  </head>
+  <body>
+    <div data-navbar></div>
+    <main class="knowledge-content">
+      <header class="incidents-heading">
+        <div>
+          <p class="eyebrow">Conocimiento RAG</p>
+          <h1>Base de conocimiento técnico</h1>
+          <p class="muted">
+            Consulta soluciones verificadas, administra artículos de soporte y audita la sincronización con Qdrant Cloud.
+          </p>
+        </div>
+      </header>
+
+      <section class="incident-panel" data-qdrant-panel hidden aria-labelledby="qdrant-heading">
+        <div class="section-heading">
+          <div>
+            <h2 id="qdrant-heading">Sincronización vectorial (Qdrant Cloud)</h2>
+            <p class="muted" data-qdrant-summary>Consulta la paridad entre MySQL y la colección vectorial.</p>
+          </div>
+          <div class="knowledge-actions">
+            <button class="button button--quiet" type="button" data-qdrant-audit>
+              Auditar paridad Qdrant
+            </button>
+            <button class="button button--primary" type="button" data-qdrant-sync>
+              Sincronizar pendientes
+            </button>
+          </div>
+        </div>
+        <div class="audit-banner" data-qdrant-details aria-live="polite"></div>
+        <p class="form-error" data-qdrant-error role="alert"></p>
+      </section>
+
+      <section class="incident-panel" data-article-editor hidden aria-labelledby="article-form-heading">
+        <div class="section-heading">
+          <h2 id="article-form-heading" data-form-title>Publicar artículo de conocimiento</h2>
+          <button class="button button--quiet" type="button" data-cancel-edit hidden>
+            Cancelar edición
+          </button>
+        </div>
+        <form id="article-form" class="incident-form">
+          <input type="hidden" name="articleId" value="">
+          <label class="incident-field incident-field--wide" for="article-title">
+            Título del artículo
+            <input id="article-title" name="title" required maxlength="180" autocomplete="off">
+          </label>
+          <label class="incident-field" for="article-category">
+            Categoría
+            <select id="article-category" name="categoryId" required>
+              <option value="">Cargando categorías…</option>
+            </select>
+          </label>
+          <label class="incident-field incident-field--wide" for="article-problem">
+            Problema reportado
+            <textarea id="article-problem" name="problem" required rows="3" maxlength="3000"></textarea>
+          </label>
+          <label class="incident-field incident-field--wide" for="article-symptoms">
+            Síntomas observados
+            <textarea id="article-symptoms" name="symptoms" required rows="3" maxlength="3000"></textarea>
+          </label>
+          <label class="incident-field incident-field--wide" for="article-cause">
+            Causa raíz
+            <textarea id="article-cause" name="cause" required rows="3" maxlength="3000"></textarea>
+          </label>
+          <label class="incident-field incident-field--wide" for="article-solution">
+            Solución paso a paso
+            <textarea id="article-solution" name="solution" required rows="4" maxlength="5000"></textarea>
+          </label>
+          <div class="incident-field incident-field--action">
+            <button class="button button--primary" type="submit" data-article-submit>
+              Guardar artículo
+            </button>
+          </div>
+        </form>
+        <p class="form-error" data-article-error role="alert"></p>
+      </section>
+
+      <section class="incident-panel" aria-labelledby="knowledge-list-heading">
+        <div class="section-heading">
+          <div>
+            <h2 id="knowledge-list-heading">Artículos registrados</h2>
+            <p class="muted" data-article-count aria-live="polite"></p>
+          </div>
+        </div>
+        <form id="knowledge-filters" class="filter-bar incident-filters">
+          <label class="filter-field">
+            Buscar
+            <input type="search" name="search" placeholder="Título, síntoma o solución…">
+          </label>
+          <label class="filter-field">
+            Categoría
+            <select name="categoryId">
+              <option value="">Todas</option>
+            </select>
+          </label>
+          <button class="button button--primary" type="submit">Filtrar</button>
+          <button class="button button--quiet" type="reset">Limpiar</button>
+        </form>
+        <p class="form-error" data-knowledge-error role="alert"></p>
+        <div class="knowledge-list" data-knowledge-list aria-live="polite">
+          <p class="muted">Cargando artículos…</p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
