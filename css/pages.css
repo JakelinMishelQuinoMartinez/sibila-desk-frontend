@@ -671,6 +671,31 @@
   margin-top: 0;
 }
 
+.chat-incident-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--color-primary);
+  border-radius: 0.65rem;
+  background: var(--color-accent-soft);
+}
+
+.chat-incident-box p {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.chat-incident-cta {
+  margin-top: 0;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
 @media (max-width: 640px) {
   .chat-bubble {
     max-width: 92%;

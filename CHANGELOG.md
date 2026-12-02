@@ -6,6 +6,7 @@ En este archivo se documentan los cambios importantes del proyecto.
 
 ### Añadido
 
+- Detección de comandos embebidos en texto natural (`/ficha`, `/ficha <id>`, `/buscar`, `/prompt`, `/limpiar`, `/ayuda`) en `ChatCommandParser`, enlace directo `Registrar incidente` ante detección de errores (con precarga en `pages/incidents.html`) y suite de integración completa en `tests/full-integration-suite.test.js`.
 - Interfaz conversacional de Chat Sibila en `pages/assistant.html` estilo Nexo-Bot con saludo inicial, menú de opciones (`System Prompt`, `Ayuda y comandos`, `Historial del incidente`, `Borrar conversación`), modal y componente de ficha técnica (`TechSheetComponent`), y comandos slash (`/ficha`, `/ficha <id>`, `/buscar <texto>`, `/prompt`, `/limpiar`, `/ayuda`).
 - Paletas de alto contraste WCAG AA en `css/tokens.css`, `css/base.css` y `ChartRendererStrategy` (incluyendo pruebas automáticas en `tests/theme-contrast.test.js` y `tests/sibila-chat.test.js`).
 - Vistas de US-14: `pages/knowledge.html` y `pages/assistant.html` con módulos ES 100% POO (`KnowledgePage`, `AssistantPage`, `ArticleService`, `AiAssistantService`, DTOs de artículos/RAG y `RatingStarsComponent` con SVG accesible de 1 a 5 estrellas).

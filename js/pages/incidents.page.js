@@ -57,12 +57,30 @@ class IncidentsPage extends BasePage {
     }).render();
     new ThemeManager().init();
     this.canUpdateStatus = authStore.hasAnyRole(TI_ROLES);
+    this.#prefillFromQuery();
     this.root.querySelector('#incident-form').addEventListener('submit', (event) => this.#create(event));
     this.root.querySelector('#incident-filters').addEventListener('submit', (event) => this.#filter(event));
     this.root.querySelector('#incident-filters').addEventListener('reset', () => {
       globalThis.setTimeout(() => this.#loadIncidents(), 0);
     });
     this.#initialize();
+  }
+
+  #prefillFromQuery() {
+    const params = new URLSearchParams(globalThis.location?.search ?? '');
+    const title = params.get('title')?.trim();
+    const description = params.get('description')?.trim();
+    const form = this.root.querySelector('#incident-form');
+    if (!form || (!title && !description)) {
+      return;
+    }
+    if (title && form.elements.title) {
+      form.elements.title.value = title;
+    }
+    if (description && form.elements.description) {
+      form.elements.description.value = description;
+    }
+    this.toast.show('Datos del error precargados desde el Chat de Sibila.');
   }
 
   async #initialize() {

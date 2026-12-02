@@ -337,10 +337,12 @@ class AssistantPage extends BasePage {
       return;
     }
 
-    this.#appendUserBubble(rawText.trim());
+    const trimmed = rawText.trim();
+    const hasErrorIntent = ChatCommandParser.hasErrorIntent(trimmed);
+    this.#appendUserBubble(trimmed);
 
     if (parsed.type === 'invalid_command') {
-      this.#appendErrorBubble(parsed.message);
+      this.#appendErrorBubble(parsed.message, { hasErrorIntent, rawText: trimmed });
       return;
     }
 
@@ -355,27 +357,35 @@ class AssistantPage extends BasePage {
     }
 
     if (parsed.type === 'sheet') {
-      await this.#handleTechSheetCommand(parsed.articleId);
+      await this.#handleTechSheetCommand({
+        articleId: parsed.articleId,
+        searchTerm: parsed.searchTerm,
+        rawText: trimmed,
+        hasErrorIntent
+      });
       return;
     }
 
     if (parsed.type === 'search') {
-      await this.#handleDirectSearch(parsed.query);
+      await this.#handleDirectSearch(parsed.query, { rawText: trimmed, hasErrorIntent });
       return;
     }
 
-    await this.#handleTechnicalQuestion(parsed.text);
+    await this.#handleTechnicalQuestion(parsed.text, { rawText: trimmed, hasErrorIntent });
   }
 
-  async #handleTechnicalQuestion(questionText) {
+  async #handleTechnicalQuestion(questionText, { rawText = questionText, hasErrorIntent = false } = {}) {
     if (!this.#isTiUser) {
-      await this.#handleDirectSearch(questionText);
+      await this.#handleDirectSearch(questionText, { rawText, hasErrorIntent });
       return;
     }
 
     const incidentId = this.#selectedIncidentId || this.root.querySelector('#assistant-incident')?.value;
     if (!incidentId) {
-      this.#appendErrorBubble('Selecciona un incidente activo en la barra superior antes de consultar el pipeline RAG.');
+      this.#appendErrorBubble(
+        'Selecciona un incidente activo en la barra superior antes de consultar el pipeline RAG.',
+        { hasErrorIntent: true, rawText }
+      );
       return;
     }
 
@@ -393,11 +403,12 @@ class AssistantPage extends BasePage {
         categoryCode
       });
       pendingBubble.remove();
-      this.#appendRagResponseBubble(response);
+      this.#appendRagResponseBubble(response, { rawText, hasErrorIntent });
     } catch (cause) {
       pendingBubble.remove();
       this.#appendErrorBubble(
-        cause?.message || 'El servicio de asistencia IA no está disponible en este momento.'
+        cause?.message || 'El servicio de asistencia IA no está disponible en este momento.',
+        { hasErrorIntent: true, rawText }
       );
     } finally {
       this.#setSendingState(false);
@@ -405,28 +416,88 @@ class AssistantPage extends BasePage {
     }
   }
 
-  async #handleDirectSearch(searchText) {
+  async #handleDirectSearch(searchText, { rawText = searchText, hasErrorIntent = false } = {}) {
     this.#setSendingState(true);
     const pendingBubble = this.#appendLoadingBubble(`Buscando "${searchText}" en la base de conocimiento verificada…`);
 
     try {
       const result = await this.#articleService.getArticles({ search: searchText, limit: 5 });
       pendingBubble.remove();
-      this.#appendSearchResultsBubble(searchText, result.items);
+      this.#appendSearchResultsBubble(searchText, result.items, { rawText, hasErrorIntent });
     } catch (cause) {
       pendingBubble.remove();
-      this.#appendErrorBubble(cause?.message || 'No se pudo consultar la base de conocimiento.');
+      this.#appendErrorBubble(
+        cause?.message || 'No se pudo consultar la base de conocimiento.',
+        { hasErrorIntent: true, rawText }
+      );
     } finally {
       this.#setSendingState(false);
       this.root.querySelector('#chat-input')?.focus();
     }
   }
 
-  async #handleTechSheetCommand(requestedId) {
-    const targetId = requestedId ?? this.#lastArticleId ?? this.#lastSources[0]?.articleId ?? null;
+  async #handleTechSheetCommand({
+    articleId = null,
+    searchTerm = '',
+    rawText = '',
+    hasErrorIntent = false
+  } = {}) {
+    if (articleId) {
+      this.#setSendingState(true);
+      const pendingBubble = this.#appendLoadingBubble(`Cargando ficha técnica del artículo #${articleId}…`);
+      try {
+        const article = await this.#articleService.getArticleById(articleId);
+        pendingBubble.remove();
+        this.#lastArticleId = article.id ?? articleId;
+        this.#appendTechSheetBubble(article, { hasErrorIntent, rawText });
+      } catch (cause) {
+        pendingBubble.remove();
+        this.#appendErrorBubble(
+          cause?.message || `No se pudo obtener la ficha técnica #${articleId}.`,
+          { hasErrorIntent: true, rawText }
+        );
+      } finally {
+        this.#setSendingState(false);
+        this.root.querySelector('#chat-input')?.focus();
+      }
+      return;
+    }
+
+    if (searchTerm) {
+      this.#setSendingState(true);
+      const pendingBubble = this.#appendLoadingBubble(`Buscando ficha técnica relacionada con "${searchTerm}"…`);
+      try {
+        const result = await this.#articleService.getArticles({ search: searchTerm, limit: 3 });
+        pendingBubble.remove();
+        if (!result.items.length) {
+          this.#appendSearchResultsBubble(searchTerm, [], { hasErrorIntent: true, rawText });
+          return;
+        }
+        this.#lastArticleId = result.items[0].id;
+        this.#lastSources = result.items.map((item) => ({ articleId: item.id, title: item.title }));
+        this.#appendTechSheetBubble(result.items[0], {
+          extraArticles: result.items.slice(1),
+          hasErrorIntent,
+          rawText
+        });
+      } catch (cause) {
+        pendingBubble.remove();
+        this.#appendErrorBubble(
+          cause?.message || 'No se pudo consultar la ficha técnica en la base de conocimiento.',
+          { hasErrorIntent: true, rawText }
+        );
+      } finally {
+        this.#setSendingState(false);
+        this.root.querySelector('#chat-input')?.focus();
+      }
+      return;
+    }
+
+    const targetId = this.#lastArticleId ?? this.#lastSources[0]?.articleId ?? null;
     if (!targetId) {
       this.#appendErrorBubble(
-        'Todavía no hay una solución reciente en la conversación. Realiza primero una consulta o escribe /ficha <id> (por ejemplo: /ficha 1).'
+        'Todavía no hay una solución reciente en la conversación. Realiza primero una consulta o escribe /ficha <id> (por ejemplo: /ficha 1).',
+        { hasErrorIntent, rawText }
       );
       return;
     }
@@ -438,10 +509,13 @@ class AssistantPage extends BasePage {
       const article = await this.#articleService.getArticleById(targetId);
       pendingBubble.remove();
       this.#lastArticleId = article.id ?? targetId;
-      this.#appendTechSheetBubble(article);
+      this.#appendTechSheetBubble(article, { hasErrorIntent, rawText });
     } catch (cause) {
       pendingBubble.remove();
-      this.#appendErrorBubble(cause?.message || `No se pudo obtener la ficha técnica #${targetId}.`);
+      this.#appendErrorBubble(
+        cause?.message || `No se pudo obtener la ficha técnica #${targetId}.`,
+        { hasErrorIntent: true, rawText }
+      );
     } finally {
       this.#setSendingState(false);
       this.root.querySelector('#chat-input')?.focus();
@@ -536,13 +610,43 @@ class AssistantPage extends BasePage {
     this.#scrollToBottom();
   }
 
-  #appendErrorBubble(text) {
+  #appendErrorBubble(text, { hasErrorIntent = false, rawText = '' } = {}) {
     const { content } = this.#createMessageContainer('assistant');
     content.classList.add('chat-bubble--error');
     const paragraph = document.createElement('p');
     DomSanitizer.setText(paragraph, text);
     content.append(paragraph);
+    if (hasErrorIntent) {
+      this.#appendIncidentCta(content, rawText);
+    }
     this.#scrollToBottom();
+  }
+
+  #appendIncidentCta(container, rawText) {
+    const box = document.createElement('div');
+    box.className = 'chat-incident-box';
+    const text = document.createElement('p');
+    DomSanitizer.setText(
+      text,
+      'Si el problema persiste o requiere atención del equipo TI, puedes reportarlo directamente:'
+    );
+
+    const cleanRaw = String(rawText ?? '').trim();
+    const firstSentence = cleanRaw.split(/[.!?\n]/)[0].trim();
+    const title = firstSentence.length > 80
+      ? `${firstSentence.slice(0, 77)}...`
+      : (firstSentence || 'Reporte de error técnico desde chat Sibila');
+
+    const cta = document.createElement('a');
+    cta.className = 'button button--primary chat-incident-cta';
+    cta.href = ChatCommandParser.buildIncidentRegistrationUrl({
+      title,
+      description: cleanRaw
+    });
+    DomSanitizer.setText(cta, 'Registrar incidente');
+
+    box.append(text, cta);
+    container.append(box);
   }
 
   #appendPromptBubble() {
@@ -575,7 +679,7 @@ class AssistantPage extends BasePage {
     this.#scrollToBottom();
   }
 
-  #appendTechSheetBubble(article) {
+  #appendTechSheetBubble(article, { extraArticles = [], hasErrorIntent = false, rawText = '' } = {}) {
     const { content } = this.#createMessageContainer('assistant');
     const sheetHost = document.createElement('div');
     new TechSheetComponent(sheetHost).render(article);
@@ -589,11 +693,23 @@ class AssistantPage extends BasePage {
     modalBtn.addEventListener('click', () => this.#openTechSheetModal(article.id));
     footerActions.append(modalBtn);
 
+    for (const extra of extraArticles) {
+      const otherBtn = document.createElement('button');
+      otherBtn.type = 'button';
+      otherBtn.className = 'button button--quiet';
+      DomSanitizer.setText(otherBtn, `Ver ficha #${extra.id}`);
+      otherBtn.addEventListener('click', () => this.#openTechSheetModal(extra.id));
+      footerActions.append(otherBtn);
+    }
+
     content.append(sheetHost, footerActions);
+    if (hasErrorIntent) {
+      this.#appendIncidentCta(content, rawText);
+    }
     this.#scrollToBottom();
   }
 
-  #appendSearchResultsBubble(searchText, items) {
+  #appendSearchResultsBubble(searchText, items, { rawText = searchText, hasErrorIntent = false } = {}) {
     const { content } = this.#createMessageContainer('assistant');
     if (!items.length) {
       const notice = document.createElement('div');
@@ -605,6 +721,7 @@ class AssistantPage extends BasePage {
       );
       notice.append(p);
       content.append(notice);
+      this.#appendIncidentCta(content, rawText);
       this.#scrollToBottom();
       return;
     }
@@ -651,10 +768,13 @@ class AssistantPage extends BasePage {
     );
 
     content.append(list, hint);
+    if (hasErrorIntent) {
+      this.#appendIncidentCta(content, rawText);
+    }
     this.#scrollToBottom();
   }
 
-  #appendRagResponseBubble(item) {
+  #appendRagResponseBubble(item, { rawText = item.question, hasErrorIntent = false } = {}) {
     const { content } = this.#createMessageContainer('assistant');
 
     const header = document.createElement('div');
@@ -685,6 +805,7 @@ class AssistantPage extends BasePage {
       );
       notice.append(p);
       content.append(notice);
+      this.#appendIncidentCta(content, rawText);
     } else {
       const solHeading = document.createElement('h4');
       DomSanitizer.setText(solHeading, 'Solución recomendada');
@@ -755,6 +876,10 @@ class AssistantPage extends BasePage {
           );
           content.append(cmdHint);
         }
+      }
+
+      if (hasErrorIntent) {
+        this.#appendIncidentCta(content, rawText);
       }
     }
 

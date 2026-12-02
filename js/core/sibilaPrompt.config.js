@@ -2,7 +2,7 @@ export const SIBILA_IDENTITY = Object.freeze({
   name: 'Sibila',
   avatar: 'SB',
   roleLabel: 'Asistente Técnico RAG de Sibila Desk',
-  greeting: 'Hola, soy Sibila, tu asistente técnico de soporte TI en Sibila Desk. Cuéntame qué error, síntoma o incidente estás presentando y buscaré la solución verificada en nuestra base de conocimiento. Cuando encuentre coincidencias podrás abrir la ficha técnica completa o escribir /ficha para ver el detalle de problema, síntomas, causa raíz y solución.'
+  greeting: 'Hola, soy Sibila, tu asistente técnico de soporte TI en Sibila Desk. Cuéntame qué error, síntoma o incidente estás presentando y buscaré la solución verificada en nuestra base de conocimiento. Puedes incluir /ficha dentro de tu mensaje (ejemplo: "muéstrame la /ficha de error Office" o "/ficha 1") y, si necesitas escalar el problema, te daré un enlace directo para registrar tu incidente.'
 });
 
 export const SIBILA_RAG_PARAMETERS = Object.freeze({
@@ -46,7 +46,7 @@ export const SIBILA_SYSTEM_PROMPT = [
 export const SIBILA_COMMANDS = Object.freeze([
   Object.freeze({
     command: '/ficha',
-    description: 'Muestra la ficha técnica completa de la última solución encontrada en el chat.'
+    description: 'Funciona solo o dentro de un texto (ejemplo: "quiero ver /ficha de VPN") para mostrar la ficha técnica completa.'
   }),
   Object.freeze({
     command: '/ficha <id>',
