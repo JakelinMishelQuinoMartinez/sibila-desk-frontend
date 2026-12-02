@@ -1,41 +1,132 @@
-# Interfaz web de Sibila Desk
+# Interfaz web de Sibila Desk (`v1.0.0-rc.1`)
 
-Interfaz web de Sibila Desk, una plataforma de gestión de incidentes TI con analítica basada en datos y asistencia técnica fundamentada en conocimiento verificado.
+Interfaz web multipágina (MPA) 100% POO en JavaScript nativo (ES Modules) para gestionar incidentes TI, consultar analítica SQL en vivo, administrar la base de conocimiento y operar el Asistente IA RAG conectado a `sibila-desk-backend`.
 
-## Estado
+> **Estado SemVer actual:** `1.0.0-rc.1` *(candidato de pre-lanzamiento preparado para auditoría intensiva previa a `1.0.0`)*.
 
-`0.1.0-alpha` — inicialización del repositorio. La aplicación, el servidor estático, Docker y las pruebas se incorporarán en las historias US-07, US-08 y US-09. Este commit inicial solo contiene metadatos y documentación del repositorio.
+---
 
-## Alcance de la interfaz web
+## Ecosistema de 3 Repositorios Hermanos (`sibila-net`)
 
-La interfaz se implementará como una aplicación web multipágina con HTML semántico, CSS con prioridad para dispositivos móviles (Mobile-First) y módulos de JavaScript ES orientados a objetos. Consumirá la API del servidor mediante un cliente HTTP; no se conectará directamente a MySQL, n8n, Qdrant ni Gemini.
+Sibila Desk opera de forma desacoplada en tres repositorios hermanos conectados en la red Docker externa `sibila-net`:
 
-Historias a cargo:
+| Repositorio | Rol en la plataforma | Enlace GitHub | Versión |
+|---|---|---|---|
+| `sibila-desk-backend` | API REST Express 5, autenticación JWT + RBAC, MySQL 8, analítica SQL real y puente RAG | <https://github.com/Anderson-Oloroso/sibila-desk-backend> | `1.0.0-rc.1` |
+| `sibila-desk-frontend` | Interfaz web MPA en Vanilla JS POO, gráficos SVG nativos, temas Ivory/Obsidian y acceso demo por rol | <https://github.com/JakelinMishelQuinoMartinez/sibila-desk-frontend> | `1.0.0-rc.1` |
+| `sibila-desk-n8n-rag` | Flujos n8n (`Flow 1` indexación y `Flow 2` asistencia RAG), Qdrant Cloud (`gemini-embedding-001` / `gemini-2.5-flash`) e informes de auditoría | <https://github.com/ixenbrandonestiben-lang/sibila-desk-n8n-rag> | `1.0.1-rc.1` |
 
-- **US-07:** estructura base, autenticación, servidor estático Node.js y configuración propia de Docker Compose.
-- **US-08:** interfaz para crear, consultar y filtrar incidentes.
-- **US-09:** panel analítico con gráficos SVG nativos.
+### Secuencia recomendada de arranque
 
-## Convenciones
+1. Clonar los tres repositorios en una carpeta común (`Sibila Desk/`).
+2. Crear la red compartida (si no existe): `docker network create sibila-net`.
+3. Levantar `sibila-desk-backend` (`sibila-mysql` + `sibila-backend` en puerto `3000`).
+4. Levantar `sibila-desk-n8n-rag` (`sibila-n8n` en puerto `5678`) y validar `npm run verify:replica`.
+5. Levantar `sibila-desk-frontend` (`sibila-frontend` en puerto `8080`) y abrir <http://localhost:8080/>.
 
-- Código y nombres de archivos en inglés; textos visibles y documentación en español.
-- JavaScript organizado en clases y módulos ES.
-- HTML y CSS con nombres `kebab-case`; archivos JavaScript con el formato `nombre.tipo.js`.
-- Sin emojis, secretos en Git, Chart.js ni Canvas.
-- Integrar cambios mediante una solicitud de incorporación (Pull Request) aprobada; no hacer confirmaciones (commits) directas a `main` o `develop`.
+---
 
-## Configuración
+## Alcance funcional implementado
 
-Duplica `.env.example` como `.env` cuando el servidor de US-07 esté implementado. Completa únicamente los valores de configuración local; no incluyas credenciales ni claves reales en archivos versionados.
+- Autenticación JWT, gestión de sesión y selector rápido de **4 cuentas demo por rol** (`index.html`, `pages/login.html`).
+- Espacio de inicio con accesos rápidos por rol (`pages/home.html`).
+- Gestión y filtrado de incidentes con enlace directo al Asistente IA (`pages/incidents.html`).
+- Dashboard analítico con 4 gráficos SVG nativos y KPIs SQL en vivo (`pages/dashboard.html`).
+- Base de conocimiento técnico con edición, moderación y auditoría/sincronización Qdrant (`pages/knowledge.html`).
+- Asistente IA RAG por incidente con pasos recomendados, fuentes citadas, similitud vectorial, historial y calificación 1-5 estrellas en SVG (`pages/assistant.html`).
 
-El proyecto aún no define comandos de ejecución. Las instrucciones de instalación, desarrollo y Docker se añadirán al implementar US-07.
+---
 
-## Flujo de trabajo con Git
+## Cuentas demo por rol (acceso rápido)
 
-Las ramas de historia nacen de `develop` y siguen el formato `feature/us-XX-short-slug`. Los mensajes de commit siguen el formato Conventional Commits en inglés, por ejemplo:
+Tanto en `index.html` como en `pages/login.html`, el panel desplegable **"Cuentas demo por rol (acceso rápido)"** permite autocompletar las credenciales de prueba definidas en `sibila-desk-backend/database/dml/seed.sql`:
 
-```text
-feat(frontend): add shared application foundation
+| Rol | Correo | Contraseña | Área | Alcance principal |
+|---|---|---|---|---|
+| `ADMIN` | `admin@sibiladesk.local` | `SibilaAdmin2026!` | `IT_SUPPORT` | Administración global, usuarios, catálogos, conocimiento y auditoría |
+| `SUPPORT_LEAD` | `lead.support@sibiladesk.local` | `SibilaLead2026!` | `IT_SUPPORT` | Supervisión analítica, asignación de incidentes y verificación de artículos |
+| `SUPPORT_TECH` | `tech.software@sibiladesk.local` | `SibilaTech2026!` | `IT_SUPPORT` | Atención de incidentes, uso del Asistente IA RAG y publicación de soluciones |
+| `REQUESTER` | `ops.requester1@sibiladesk.local` | `SibilaReq2026!` | `OPERATIONS` | Registro de incidentes propios, seguimiento y calificación de respuestas |
+
+---
+
+## Requisitos y ejecución
+
+- Node.js 20 o posterior para ejecución y pruebas locales.
+- Docker y Docker Compose con la red externa `sibila-net`.
+- Backend Sibila Desk disponible en `http://localhost:3000/api/v1` por defecto.
+
+### Ejecución local
+
+```powershell
+npm start
 ```
 
-Consulta `.github/pull_request_template.md` para preparar y revisar las solicitudes de incorporación.
+Para cambiar el origen de la API en PowerShell antes de iniciar el servidor:
+
+```powershell
+$env:API_BASE_URL = "http://localhost:3000/api/v1"
+npm start
+```
+
+### Ejecución con Docker (`sibila-net`)
+
+```powershell
+docker compose up -d --build
+```
+
+El contenedor `sibila-frontend` expone el puerto `8080` y sirve `/runtime-config.js` con la versión leída dinámicamente desde `package.json`.
+
+---
+
+## Pruebas y verificación
+
+Ejecuta las pruebas unitarias con `node --test`:
+
+```powershell
+npm test
+```
+
+Valida sintaxis de todos los módulos JavaScript antes de abrir un PR:
+
+```powershell
+Get-ChildItem -Recurse -Filter *.js | ForEach-Object { node --check $_.FullName }
+```
+
+---
+
+## Índice de documentación extra
+
+### Documentación local (`sibila-desk-frontend`)
+
+- Registro de cambios y preparación de release: [CHANGELOG.md](./CHANGELOG.md)
+- Trazabilidad de uso de inteligencia artificial: [AI_USAGE.md](./AI_USAGE.md)
+- Pruebas del cliente HTTP (`ApiClient`): [tests/api-client.test.js](./tests/api-client.test.js)
+- Pruebas de gráficos SVG nativos: [tests/chart-renderer.strategy.test.js](./tests/chart-renderer.strategy.test.js)
+- Pruebas de accesibilidad y alto contraste (Ivory / Obsidian): [tests/theme-contrast.test.js](./tests/theme-contrast.test.js)
+- Pruebas de integración US-14 y cuentas demo por rol: [tests/us14-and-integration.test.js](./tests/us14-and-integration.test.js)
+
+### Documentación en repositorios hermanos
+
+- Documentación central del Backend, modelo ER SVG y Swagger OpenAPI: <https://github.com/Anderson-Oloroso/sibila-desk-backend/blob/main/README.md>
+- Informe de análisis de datos (7 KPIs SQL verificados): <https://github.com/ixenbrandonestiben-lang/sibila-desk-n8n-rag/blob/main/docs/data-analysis-report.md>
+- Informe de pruebas funcionales (10 casos obligatorios E2E): <https://github.com/ixenbrandonestiben-lang/sibila-desk-n8n-rag/blob/main/docs/functional-tests-report.md>
+- Guion de presentación final: <https://github.com/ixenbrandonestiben-lang/sibila-desk-n8n-rag/blob/main/docs/final-presentation.md>
+
+---
+
+## Arquitectura y convenciones
+
+- Aplicación HTML multipágina; cada vista carga su propio módulo ES desde `js/pages/`.
+- `ApiClient` consume únicamente `sibila-desk-backend` (`/api/v1`); nunca existen conexiones directas a MySQL, n8n, Qdrant ni Gemini desde el navegador.
+- Renderizado seguro contra XSS mediante `DomSanitizer.setText` / `textContent`.
+- Temas de alto contraste Ivory y Obsidian (`css/tokens.css`) con gráficos e iconos SVG nativos, sin Chart.js, sin Canvas y sin Nginx.
+- Código, rutas y archivos en inglés; interfaz de usuario, mensajes de error y documentación en español.
+- CSP estricto (`script-src 'self'`, `style-src 'self'`): cero scripts o estilos inline; la lógica de cuentas demo reside en `js/pages/login.page.js`.
+
+---
+
+## Flujo GitFlow
+
+- Desarrollo en ramas `feature/*` y `fix/*` integradas en `develop` mediante Pull Request.
+- Consolidación de lanzamientos en `release/v*` con fusión hacia `main`, etiqueta anotada (`git tag -a`) y back-merge hacia `develop`.

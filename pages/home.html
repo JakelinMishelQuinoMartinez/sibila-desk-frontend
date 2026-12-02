@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es" data-theme="ivory">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Espacio de trabajo de Sibila Desk.">
+    <title>Sibila Desk | Inicio</title>
+    <link rel="stylesheet" href="/css/tokens.css">
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <link rel="stylesheet" href="/css/pages.css">
+    <script type="module" src="/js/pages/home.page.js"></script>
+  </head>
+  <body>
+    <div data-navbar></div>
+    <main class="home-content">
+      <p class="eyebrow">Espacio de trabajo</p>
+      <h1>Bienvenido a Sibila Desk</h1>
+      <p class="muted">
+        Gestiona incidentes TI, consulta la base de conocimiento verificada y obtén asistencia RAG conectada al historial real del equipo.
+      </p>
+      <section class="home-grid" aria-label="Accesos rápidos">
+        <article class="home-card">
+          <h2>Incidentes</h2>
+          <p class="muted">Registra solicitudes, aplica filtros por estado o prioridad y actualiza casos asignados.</p>
+          <a class="button button--primary" href="/pages/incidents.html">Ir a Incidentes</a>
+        </article>
+        <article class="home-card">
+          <h2>Base de conocimiento</h2>
+          <p class="muted">Consulta artículos técnicos verificados, publica soluciones y revisa la paridad con Qdrant.</p>
+          <a class="button button--primary" href="/pages/knowledge.html">Ir a Conocimiento</a>
+        </article>
+        <article class="home-card" data-ti-only>
+          <h2>Asistente IA RAG</h2>
+          <p class="muted">Genera pasos recomendados basados en artículos sincronizados y califica cada respuesta.</p>
+          <a class="button button--primary" href="/pages/assistant.html">Abrir Asistente IA</a>
+        </article>
+        <article class="home-card" data-ti-only>
+          <h2>Dashboard analítico</h2>
+          <p class="muted">Supervisa KPIs SQL en vivo, tendencias temporales y métricas de rendimiento de la IA.</p>
+          <a class="button button--primary" href="/pages/dashboard.html">Ver Dashboard</a>
+        </article>
+      </section>
+    </main>
+  </body>
+</html>

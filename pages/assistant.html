@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es" data-theme="ivory">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Asistente IA RAG conectado a la base de conocimiento verificada de Sibila Desk.">
+    <title>Sibila Desk | Asistente IA</title>
+    <link rel="stylesheet" href="/css/tokens.css">
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <link rel="stylesheet" href="/css/pages.css">
+    <script type="module" src="/js/pages/assistant.page.js"></script>
+  </head>
+  <body>
+    <div data-navbar></div>
+    <main class="assistant-content">
+      <header class="incidents-heading">
+        <div>
+          <p class="eyebrow">Inteligencia aplicada (RAG)</p>
+          <h1>Asistente IA de soporte TI</h1>
+          <p class="muted">
+            Consulta soluciones fundamentadas únicamente en artículos verificados y califica la utilidad de cada respuesta.
+          </p>
+        </div>
+      </header>
+
+      <section class="incident-panel" data-assistant-restricted hidden aria-live="polite">
+        <h2>Acceso reservado al equipo de soporte TI</h2>
+        <p class="muted">
+          Tu rol actual no tiene permisos para ejecutar consultas en el Asistente IA RAG. Puedes registrar o revisar tus incidentes desde la vista de Incidentes y consultar artículos públicos en Conocimiento.
+        </p>
+        <div class="knowledge-actions">
+          <a class="button button--primary" href="/pages/incidents.html">Ir a Incidentes</a>
+          <a class="button button--quiet" href="/pages/knowledge.html">Ver Conocimiento</a>
+        </div>
+      </section>
+
+      <section class="incident-panel" data-assistant-workspace hidden aria-labelledby="assistant-query-heading">
+        <h2 id="assistant-query-heading">Nueva consulta RAG para un incidente</h2>
+        <form id="assistant-form" class="incident-form">
+          <label class="incident-field incident-field--wide" for="assistant-incident">
+            Incidente asociado
+            <select id="assistant-incident" name="incidentId" required>
+              <option value="">Cargando incidentes…</option>
+            </select>
+          </label>
+          <label class="incident-field incident-field--wide" for="assistant-title">
+            Título o resumen (opcional)
+            <input id="assistant-title" name="title" maxlength="180" autocomplete="off">
+          </label>
+          <label class="incident-field incident-field--wide" for="assistant-description">
+            Descripción técnica del problema
+            <textarea
+              id="assistant-description"
+              name="description"
+              required
+              rows="4"
+              maxlength="4000"
+              placeholder="Describe el error, código exacto o síntoma observado…"
+            ></textarea>
+          </label>
+          <div class="incident-field incident-field--action">
+            <button class="button button--primary" type="submit" data-assistant-submit>
+              Consultar Asistente IA
+            </button>
+          </div>
+        </form>
+        <p class="form-error" data-assistant-error role="alert"></p>
+      </section>
+
+      <section class="incident-panel" data-assistant-latest-section hidden aria-labelledby="latest-response-heading">
+        <h2 id="latest-response-heading">Última respuesta generada</h2>
+        <div data-assistant-latest aria-live="polite"></div>
+      </section>
+
+      <section class="incident-panel" data-assistant-history-section hidden aria-labelledby="history-heading">
+        <div class="section-heading">
+          <div>
+            <h2 id="history-heading">Historial de consultas del incidente</h2>
+            <p class="muted" data-history-count aria-live="polite"></p>
+          </div>
+        </div>
+        <p class="form-error" data-history-error role="alert"></p>
+        <div class="assistant-history" data-assistant-history aria-live="polite">
+          <p class="muted">Selecciona un incidente para ver su historial de consultas RAG.</p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

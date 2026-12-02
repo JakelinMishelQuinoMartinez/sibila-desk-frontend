@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es" data-theme="ivory">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Gestión de incidentes y soporte técnico de Sibila Desk.">
+    <meta name="theme-color" content="#f7f5f0">
+    <title>Sibila Desk | Acceso</title>
+    <link rel="icon" href="/assets/logos/favicon.ico">
+    <link rel="stylesheet" href="/css/tokens.css">
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <link rel="stylesheet" href="/css/pages.css">
+    <script type="module" src="/js/pages/login.page.js"></script>
+  </head>
+  <body class="login-layout">
+    <main class="login-card" id="main-content">
+      <img
+        class="brand-lockup brand-lockup--vertical"
+        src="/assets/logos/logo-sibila-desk-vertical-light.png"
+        alt="Sibila Desk"
+      >
+      <p class="eyebrow">Plataforma de soporte TI</p>
+      <h1>Inicia sesión</h1>
+      <p class="muted">Accede a tu espacio de trabajo.</p>
+      <form id="login-form" class="form-stack" novalidate>
+        <label for="email">Correo electrónico</label>
+        <input id="email" name="email" type="email" autocomplete="username" required maxlength="254">
+        <label for="password">Contraseña</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="128">
+        <p class="form-error" id="login-error" role="alert" aria-live="polite"></p>
+        <button class="button button--primary" type="submit">Entrar</button>
+      </form>
+      <details class="demo-accounts">
+        <summary>Cuentas demo por rol (acceso rápido)</summary>
+        <p class="demo-accounts__hint">Selecciona un rol para autocompletar credenciales de prueba y validar permisos RBAC.</p>
+        <div class="demo-accounts__grid">
+          <button type="button" class="button button--quiet" data-demo-role="ADMIN">Admin</button>
+          <button type="button" class="button button--quiet" data-demo-role="SUPPORT_LEAD">Líder de soporte</button>
+          <button type="button" class="button button--quiet" data-demo-role="SUPPORT_TECH">Técnico</button>
+          <button type="button" class="button button--quiet" data-demo-role="REQUESTER">Solicitante</button>
+        </div>
+      </details>
+      <div class="login-footer">
+        <span>Interfaz segura para soporte técnico</span>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Cambiar tema">Cambiar tema</button>
+      </div>
+    </main>
+  </body>
+</html>
