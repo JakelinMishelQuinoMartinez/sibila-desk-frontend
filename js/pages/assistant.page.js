@@ -85,14 +85,14 @@ class AssistantPage extends BasePage {
     if (this.#isTiUser) {
       DomSanitizer.setText(
         modeLabel,
-        'Modo soporte TI · RAG Gemini 2.5 Flash + Qdrant Cloud (umbral verificado)'
+        'Modo soporte TI · Chat RAG conectado a Qdrant Cloud + Gemini 2.5 Flash'
       );
       if (incidentPicker) incidentPicker.hidden = false;
       if (historyBtn) historyBtn.hidden = false;
     } else {
       DomSanitizer.setText(
         modeLabel,
-        'Modo consulta · Búsqueda directa en base de conocimiento verificada'
+        'Modo chat RAG · Conectada a Qdrant Cloud + Gemini 2.5 Flash'
       );
       if (incidentPicker) incidentPicker.hidden = true;
       if (historyBtn) historyBtn.hidden = true;
@@ -375,44 +375,30 @@ class AssistantPage extends BasePage {
   }
 
   async #handleTechnicalQuestion(questionText, { rawText = questionText, hasErrorIntent = false } = {}) {
-    if (!this.#isTiUser) {
-      await this.#handleDirectSearch(questionText, { rawText, hasErrorIntent });
-      return;
-    }
-
-    const incidentId = this.#selectedIncidentId || this.root.querySelector('#assistant-incident')?.value;
-    if (!incidentId) {
-      this.#appendErrorBubble(
-        'Selecciona un incidente activo en la barra superior antes de consultar el pipeline RAG.',
-        { hasErrorIntent: true, rawText }
-      );
-      return;
-    }
-
-    const incident = this.#incidentsById.get(String(incidentId));
-    const title = incident?.title ?? 'Consulta directa en chat Sibila';
+    const incidentId = this.#isTiUser
+      ? (this.#selectedIncidentId || this.root.querySelector('#assistant-incident')?.value || '')
+      : '';
+    const incident = incidentId ? this.#incidentsById.get(String(incidentId)) : null;
     const categoryCode = incident?.category?.code ?? incident?.categoryCode ?? undefined;
 
     this.#setSendingState(true);
-    const pendingBubble = this.#appendLoadingBubble('Consultando base de conocimiento verificada y sintetizando respuesta…');
+    const pendingBubble = this.#appendLoadingBubble(
+      'Consultando Qdrant Cloud y sintetizando respuesta con Gemini 2.5 Flash…'
+    );
 
     try {
-      const response = await this.#aiService.requestAssistance(incidentId, {
-        title,
-        description: questionText,
-        categoryCode
-      });
-      let fallbackArticles = [];
-      if (response.status === 'NO_RESULTS') {
-        try {
-          const lexical = await this.#articleService.searchNaturalLanguage(questionText, { limit: 3 });
-          fallbackArticles = lexical.items;
-        } catch {
-          fallbackArticles = [];
-        }
-      }
+      const response = incidentId
+        ? await this.#aiService.requestAssistance(incidentId, {
+          title: incident?.title ?? 'Consulta directa en chat Sibila',
+          description: questionText,
+          categoryCode
+        })
+        : await this.#aiService.chat({
+          title: 'Consulta directa en chat Sibila',
+          description: questionText
+        });
       pendingBubble.remove();
-      this.#appendRagResponseBubble(response, { rawText, hasErrorIntent, fallbackArticles });
+      this.#appendRagResponseBubble(response, { rawText, hasErrorIntent });
     } catch (cause) {
       pendingBubble.remove();
       this.#appendErrorBubble(

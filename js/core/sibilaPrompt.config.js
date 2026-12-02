@@ -10,7 +10,7 @@ export const SIBILA_RAG_PARAMETERS = Object.freeze({
   generativeModel: 'gemini-2.5-flash',
   temperature: '0.1',
   vectorStore: 'Qdrant Cloud (is_active = true y is_verified = true)',
-  defaultThreshold: '0.72',
+  defaultThreshold: '0.65',
   responseFormat: 'application/json (suggestedSolution, recommendedSteps, usedArticleIds)'
 });
 

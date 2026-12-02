@@ -1,7 +1,18 @@
 import { BaseService } from '../core/base.service.js';
-import { AssistRequestDto, AssistResponseDto, CreateRatingDto } from '../dtos/ragAssistant.dto.js';
+import {
+  AssistRequestDto,
+  AssistResponseDto,
+  ChatAssistRequestDto,
+  CreateRatingDto
+} from '../dtos/ragAssistant.dto.js';
 
 export class AiAssistantService extends BaseService {
+  async chat(input = {}) {
+    const dto = new ChatAssistRequestDto(input).validate();
+    const payload = await this.apiClient.post('/ai-assistant/chat', dto.toJSON());
+    return new AssistResponseDto(payload);
+  }
+
   async requestAssistance(incidentId, input = {}) {
     const dto = new AssistRequestDto({ ...input, incidentId }).validate();
     const payload = await this.apiClient.post(

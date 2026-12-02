@@ -6,7 +6,7 @@ import { CatalogService } from '../js/services/catalog.service.js';
 import { ArticleService } from '../js/services/article.service.js';
 import { AiAssistantService } from '../js/services/aiAssistant.service.js';
 import { CreateArticleDto, ToggleArticleStateDto } from '../js/dtos/article.dto.js';
-import { AssistRequestDto, CreateRatingDto } from '../js/dtos/ragAssistant.dto.js';
+import { AssistRequestDto, ChatAssistRequestDto, CreateRatingDto } from '../js/dtos/ragAssistant.dto.js';
 
 const createMockToken = (payload) => {
   const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
@@ -192,6 +192,12 @@ test('ArticleService and AiAssistantService target expected backend endpoints an
   await articleService.getQdrantAudit();
   const history = await aiService.getIncidentAssists(1);
   await aiService.submitRating(9, { score: 4, comment: 'Claro' });
+  const chatReply = await aiService.chat({ description: 'Buscame un error relacionado a el wifi' });
+
+  assert.throws(
+    () => new ChatAssistRequestDto({ description: '   ' }).validate(),
+    /Escribe una descripción del problema/
+  );
 
   assert.equal(requests[0].method, 'PATCH');
   assert.equal(requests[0].url, 'http://localhost:3000/api/v1/knowledge/12/status');
@@ -211,4 +217,9 @@ test('ArticleService and AiAssistantService target expected backend endpoints an
   assert.equal(requests[4].method, 'POST');
   assert.equal(requests[4].url, 'http://localhost:3000/api/v1/ai-responses/9/rating');
   assert.deepEqual(requests[4].body, { score: 4, comment: 'Claro' });
+
+  assert.equal(requests[5].method, 'POST');
+  assert.equal(requests[5].url, 'http://localhost:3000/api/v1/ai-assistant/chat');
+  assert.deepEqual(requests[5].body, { description: 'Buscame un error relacionado a el wifi' });
+  assert.equal(chatReply.status, 'NO_RESULTS');
 });

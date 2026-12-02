@@ -45,6 +45,44 @@ export class AssistRequestDto {
   }
 }
 
+export class ChatAssistRequestDto {
+  #title;
+  #description;
+  #categoryCode;
+  #topK;
+
+  constructor({ title, description, categoryCode, topK } = {}) {
+    this.#title = String(title ?? '').trim();
+    this.#description = String(description ?? '').trim();
+    this.#categoryCode = String(categoryCode ?? '').trim();
+    this.#topK = topK === undefined || topK === '' || topK === null ? undefined : Number(topK);
+  }
+
+  validate() {
+    if (!this.#description) {
+      throw new Error('Escribe una descripción del problema para consultar al asistente IA.');
+    }
+    if (this.#topK !== undefined && (!Number.isInteger(this.#topK) || this.#topK < 1 || this.#topK > 5)) {
+      throw new Error('El parámetro topK debe ser un entero entre 1 y 5.');
+    }
+    return this;
+  }
+
+  toJSON() {
+    const body = { description: this.#description };
+    if (this.#title) {
+      body.title = this.#title;
+    }
+    if (this.#categoryCode) {
+      body.categoryCode = this.#categoryCode;
+    }
+    if (this.#topK !== undefined) {
+      body.topK = this.#topK;
+    }
+    return body;
+  }
+}
+
 export class AssistResponseDto {
   constructor(payload = {}) {
     const source = payload?.data ?? payload ?? {};
