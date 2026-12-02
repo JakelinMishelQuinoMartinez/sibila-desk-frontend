@@ -25,7 +25,7 @@ la revisión por pares y la aceptación final de release.
 | Herramienta | Apoyo recibido | Etapa | Trabajo que sigue a cargo del equipo |
 |---|---|---|---|
 | Copilot | Revisión de documentos y metadatos; apoyo de implementación en frontend para US-07, US-08 y US-09; corrección de invocación HTTP y validación de gráficos | Inicialización, US-07, US-08 y US-09 | Revisar y aceptar integración continua |
-| Antigravity (ROCAV-L) | Implementación POO completa de US-14, corrección de `CatalogService` (`GET /catalogs`), orden de `ThemeManager` / `NavbarComponent`, unión a `sibila-net` y pruebas unitarias/E2E multi-repositorio | US-14 y alineación integral de los 3 repositorios | Aprobar Pull Request hacia `develop` y etiquetar `v1.0.0` |
+| Antigravity (ROCAV-L) | Implementación POO completa de US-14, corrección de `CatalogService` (`GET /catalogs`), orden de `ThemeManager` / `NavbarComponent`, unión a `sibila-net`, ajuste de contraste WCAG AA y rediseño del Asistente como Chat Sibila estilo Nexo-Bot con `/ficha` | US-14, alto contraste y Chat Sibila | Aprobar Pull Requests hacia `develop` y etiquetar `v1.0.0` |
 
 ---
 

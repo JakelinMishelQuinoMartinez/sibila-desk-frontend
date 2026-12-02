@@ -11,7 +11,7 @@ Versión en desarrollo sobre `0.1.0-alpha` con alcance completo de UI para **US-
 - Gestión y filtrado de incidentes con enlace directo al Asistente IA (`pages/incidents.html`).
 - Dashboard analítico con 4 gráficos SVG nativos y KPIs en vivo (`pages/dashboard.html`).
 - Base de conocimiento técnico con edición, moderación y auditoría/sincronización Qdrant (`pages/knowledge.html`).
-- Asistente IA RAG por incidente con pasos recomendados, fuentes citadas, historial y calificación 1-5 estrellas en SVG (`pages/assistant.html`).
+- Asistente IA RAG estilo chat conversacional (`pages/assistant.html`) con saludo de Sibila, visibilidad del System Prompt oficial, acceso directo a ficha técnica (`Ver ficha técnica` / `/ficha`), búsqueda directa (`/buscar`), historial y calificación 1-5 estrellas en SVG.
 
 ## Requisitos
 

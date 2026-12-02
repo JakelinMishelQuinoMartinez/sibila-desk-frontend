@@ -6,6 +6,8 @@ En este archivo se documentan los cambios importantes del proyecto.
 
 ### Añadido
 
+- Interfaz conversacional de Chat Sibila en `pages/assistant.html` estilo Nexo-Bot con saludo inicial, menú de opciones (`System Prompt`, `Ayuda y comandos`, `Historial del incidente`, `Borrar conversación`), modal y componente de ficha técnica (`TechSheetComponent`), y comandos slash (`/ficha`, `/ficha <id>`, `/buscar <texto>`, `/prompt`, `/limpiar`, `/ayuda`).
+- Paletas de alto contraste WCAG AA en `css/tokens.css`, `css/base.css` y `ChartRendererStrategy` (incluyendo pruebas automáticas en `tests/theme-contrast.test.js` y `tests/sibila-chat.test.js`).
 - Vistas de US-14: `pages/knowledge.html` y `pages/assistant.html` con módulos ES 100% POO (`KnowledgePage`, `AssistantPage`, `ArticleService`, `AiAssistantService`, DTOs de artículos/RAG y `RatingStarsComponent` con SVG accesible de 1 a 5 estrellas).
 - Soporte de administración de base de conocimiento (crear, editar, activar/verificar y auditoría/sincronización con Qdrant Cloud para roles autorizados).
 - Ruta virtual `/runtime-config.js` en `server/static.server.js` exponiendo `apiBaseUrl` y `appVersion`.
